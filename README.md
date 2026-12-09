@@ -24,13 +24,18 @@ decide for yourself whether it applies to you.
    original's own design-rule checker as an independent arbiter ([`PREREG-FARADAY.md`](PREREG-FARADAY.md)). Also
    **not complete** ([`faraday/GRADE-FARADAY-1.md`](faraday/GRADE-FARADAY-1.md)): the arbiter caught a parser bug
    that the build's own checker shared and passed. v2 carries those lessons.
+5. **And it worked.** v2 was tested on a third kind of project with every source of help removed: a clean-room
+   rebuild of a single-file HTML/CSS rendering engine ("Umbra"), with the spec written **black-box** by someone who
+   never saw the original's code, built by a model that didn't build the original, and judged by **Chromium itself**
+   on public and held-out test pages ([`PREREG-UMBRA.md`](PREREG-UMBRA.md)). **Complete**, and better than the
+   original on every judge ([`umbra/GRADE-UMBRA-1.md`](umbra/GRADE-UMBRA-1.md)).
 
 ## Status
 | Version | State |
 |---|---|
 | v0 | frozen at 4c84063; tested by Wilson (not complete) |
 | v1 | frozen at 04bd04d; tested by Faraday (not complete) |
-| v2 | frozen at 6c05623; current |
+| v2 | frozen at 6c05623; tested by Umbra (**complete**); current |
 
 See [`TEMPLATE-VERSIONS.md`](TEMPLATE-VERSIONS.md) and [`CLEAN-ROOM-PROTOCOL.md`](CLEAN-ROOM-PROTOCOL.md).
 

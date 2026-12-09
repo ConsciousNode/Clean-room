@@ -86,3 +86,21 @@ net or loose claims, and an element-by-element check shows otherwise. Held-out: 
 (`grid/auto` g, a, b, c, d: Vanta 5/5, Umbra 0/5), net +18. Public: 64 wins, 0 regressions. Paint: one public page
 is worse than Vanta's (`defaults/display-none-and-hr` 79.4% vs 88.1%, the inset `hr`). Vanta findings fixed in
 Umbra by measurement: V1–V11, V13 and V14; V12 (glyph placement) is improved, but text pages are still below 99% paint.
+
+## Addendum 1: item 5, the builder's suite (package received after the first grade)
+- **Package:** 51 files, manifest 51/51; same build (`25a4b313…`); corpus byte-identical; no held-out content.
+- **Cited lines:** all 18 distinct lines cited in REPORT.md's coverage tables are `assertCheck(...)` calls whose
+  verdict is a comparison computed in the test (`pass = Boolean(condition)`). No literal verdicts.
+- **Mutants:** 14, injected into an in-memory copy (never in `umbra.html`); `killed = basePass === true &&
+  mutPass === false`, so a mutant counts only where the unmutated build passes. All 14 killed.
+- **Coverage rows:** one per graded number of §7 (13 layout categories, total, paint pages, paint mean, computed,
+  hit, honesty, Render Self, console, network, mutants); held-out bars honestly listed `untested`; M1–M37 each mapped
+  to an assertion; 13 independent standard fixtures (§6.6).
+- **Independent rerun** (here, Chromium 158.0.8127.107 headless; the suite's hard-coded `/usr/bin/chromium` was
+  pointed at this machine's Chromium, with no change to the test code): **58/58 pass**, exit 0. Against the delivered
+  `results.jsonl` only two values differ: paint pages 31/39 → 32/39 (builder ran Chromium 156) and Render Self time.
+  `grade-1/suite-rerun-results.jsonl`.
+
+**Item 5 passes. Final verdict: COMPLETE.** Every preregistered requirement is met. Reported alongside: held-out
+layout 46/56 with 5 regressions against Vanta (grid `auto`/`minmax` tracks), and one paint page worse than Vanta
+(`hr`), all classified in §3 and Correction 1.
