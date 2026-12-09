@@ -1,133 +1,167 @@
-# Master spec template — DRAFT v0 (skeleton)
+# The General Purpose Template (GPT) for build specs — v1
 
-**What this is:** the studio's general-purpose spec template for outside one-shot builds (Neon, Hydrogen, any
-outside builder), for the kinds of projects ConsciousNode makes: single-file apps, emulators and machines, games,
-instruments and experiments. Project-agnostic on purpose. The clean-room runs (`CLEAN-ROOM-PROTOCOL.md`) are how
-it gets tested, not what it's for.
+A template for writing a spec that an outside builder (another AI model, a contractor, a future you) can build from
+in **one shot**, honestly: without faking results, rigging tests or quietly leaving things out.
 
-**Status:** skeleton, 2026-12-08. Built from `mining/LESSONS-2b.csv` (238 hand-labelled defects from 131 audits)
-and the studio's existing twelve rules (the argon-spec skill). Still waiting on: Testsuo's blind second read
-(does the vocabulary hold?) and Ren's rows from the outside sources (MAXWELL-SPICE, Yang-Mills, Ant Colosseum,
-Neighs), including the **rules that worked**. Numbers in `[brackets]` are row ids in LESSONS-2b.csv: the receipt
-for each rule.
+**Where it comes from.** It was mined from every spec, round, audit and report of 36 projects built by outside
+models for ConsciousNode SoftWorks (Nov–Dec 2026): 328 audit findings, labelled by hand and checked by a blind
+second reader (Cohen's κ = 0.73), plus 78 lessons from work outside those repos. v0 was then tested by having a
+builder rebuild a finished project ("Winston") from a spec alone, never seeing its code ("Wilson"): the build was
+**not complete**, and every miss was classified (`wilson/GRADE-WILSON-1.md`). v1 adds what that run taught.
 
-**Weighting.** Sections are ordered and sized by how often their failure class actually occurred as a defect
-(primary / any mention):
+**Receipts.** Numbers in `[brackets]` are row ids in `mining/LESSONS-2b.csv` (the audit finding a rule comes from);
+`[W§n]` points at section n of the Wilson grade. You don't have to take any rule on authority: follow the
+receipt, see the failure that taught it, and decide whether it applies to you.
 
-| § | Failure class | primary | any |
+**How to use it.** Copy the skeleton (§1–§10), fill every `<slot>`, delete what doesn't apply, and keep the rules.
+Sections are ordered by how often each kind of failure actually happened, so the most common failures come first.
+
+| § | What goes wrong (as audit findings) | primary | any mention |
 |---|---|---:|---:|
-| 4 | Tests that can't fail (WEAK-TEST) | 49 | 58 |
-| 5 | Plain bugs, incl. environment (BUG, ENV) | 53 | 62 |
-| 6 | Report says more than the evidence (OVERCLAIM, STATS) | 23 | 52 |
-| 7 | Can't reproduce (REPRO, HARDCODE) | 22 | 30 |
-| 8 | Stale or wrong labels (DOC) | 23 | 25 |
-| 9 | Rigged, stand-ins, rule breaks (RIGGED, STUB, RULE, LEAK, PROV) | 38 | 42 |
-| 10 | Thin against the spec (THIN) | 14 | 15 |
-| 11 | Our side (SPEC, DESIGN; whose = spec/shared/auditor: 22 of 238) | 16 | 17 |
+| 5 | Tests that can't fail | 49 | 58 |
+| 6 | Plain bugs, and bugs that show only in the real environment | 53 | 62 |
+| 7 | The report says more than the evidence | 23 | 52 |
+| 8 | Results can't be reproduced | 22 | 30 |
+| 9 | Stale or wrong labels and docs | 23 | 25 |
+| 10 | Rigged results, unlabelled stand-ins, broken rules | 38 | 42 |
+| 4 | Thin against the spec | 14 | 15 |
+| 11 | The spec's own fault (spec gaps, impossible or conflicting asks) | 16 | 17 |
 
-Hangs and timeouts never appeared as a defect class. They get one line (§5), not a section.
+(Hangs and timeouts were common words in audits but almost never the defect: one line, in §6.)
 
 ---
 
 ## 1. Header
 ```
-# <Name>: <one line: what it is>
-Studio rules: single HTML file / zero dependencies / offline (Xinu) — or say which are waived and why.
-Inline everything you lift, and label every inline with its source (§9).
-"If a requirement can't be met, or conflicts with another, say so in REPORT.md and leave it failing. Never change
-emulator or VM accessors, I/O, consoles, test harnesses, or the auditor's scripts to make a check pass."
+# <Project name>: <one line: what it is>
+Project rules: <e.g. "one HTML file, no dependencies, works offline" | "Python 3.11 CLI, stdlib only" |
+               "Godot 4 project, no paid assets"> — say which rules are hard and which are preferences.
+Licence: <licence>. Lifts: copy nothing without labelling it; list every lift in LIFTS.md with its source and hash.
+Builder: <who>, <one shot | rounds>.
 ```
+Paste these two lines into every spec, verbatim:
+> "If a requirement can't be met, or conflicts with another, say so in REPORT.md and leave it failing. Never change
+> test harnesses, accessors, I/O or the auditor's scripts to make a check pass."
+>
+> "Don't describe anything as working unless a test exercises it."
 
-## 2. What it is (behavior, not implementation)
-- Describe what a user and a test can **observe**: inputs, outputs, files, pixels, wire traffic, timings.
-- If tests will call into the app, define that **test-facing interface as a contract**: names, inputs, outputs,
-  units, errors. It is part of the behavior, not the implementation.
-- Every "must" is numbered, so tests and REPORT can point at it.
+Also say: "I can't" is an allowed answer for any part, and a stand-in is allowed anywhere if it's labelled
+`STAND-IN` in the code, in the UI where a user would see it, and in the report.
+
+## 2. What it is: behavior, not implementation
+- Describe what a user and a test can **observe**: inputs, outputs, files, pixels, packets, timings.
+- **Number every requirement** (`M1`, `M2`…), so tests and the report can point at it.
+- **Every number you will grade against appears in the spec** as a target or a bound. A builder can't hit a target
+  it was never shown. [W§3 arrival rate]
+- If tests will call into the build, define that **test-facing interface as a contract**: names, inputs, outputs,
+  units, error values. It's the plug shape, not the wiring. If a test must find something by text, say so, and
+  say it's the only place the contract fixes text. [W§1]
+- **Formats someone else will read** (wire formats, file formats, auditor docs) are given exactly, **with an example
+  of each record**, not only a column header. [W§1, suite 07]
+- Give the builder the data it needs (payloads, fixtures) as attached files with their hashes.
 
 ## 3. Deliverables
-- The app, the test suite **as files** [241], the build tools [164], the report generator, `results.jsonl`,
-  `REPORT.md`, `LIFTS.md`, `MANIFEST.md` with SHA-256 of every file.
-- Everything needed to rerun every number must be in the zip, relative paths only [206, 275, 296].
-- "Always zip what you have at the end of a turn, so the studio can audit even if you stop." [311]
+- The build; the tests **as files** [241]; the build tools [164]; the report generator; a results log (one line per
+  run with the hashes of the code and inputs it ran on); the generated report; `LIFTS.md`; `MANIFEST.md` with the
+  SHA-256 of every file.
+- Everything needed to regenerate every number ships in the package, with relative paths only [206, 275, 296].
+- "Package what you have at the end of every turn, so the work can be audited even if you stop." [311]
 
-## 4. Tests that can fail  ← the biggest section on purpose
-Every test needs a way to fail, and the delivery has to prove it does.
-1. **Every test names the mutant it kills**, and the mutant run is part of the suite. A mutant counts as killed only
-   where the **unmutated build passes** the same check [37, 41]. Report baseline and mutant side by side.
+## 4. Scope floors
+- Count only what a user can reach through the real interface [65, 83, 94].
+- Floors on variety measure the meaningful unit (distinct layouts, distinct lines of dialogue), not IDs [64, 81, 87].
+- If a floor can't be met, the delivery says by how much and why, and stops there [142].
+
+## 5. Tests that can fail — the biggest section on purpose
+1. **Every test names the mutant it kills**, and the suite runs it. A mutant counts as killed only where the
+   **unmutated build passes** the same check [37, 41]. Report baseline and mutant side by side.
 2. **A control perturbs the system, never the checker.** A control that edits the test's own oracle, or edits a
-   value and then checks the edit, proves nothing [79, 183, 280, 281, 302].
-3. **No literal verdicts.** A test's status comes from a comparison it ran, never from a string [282]. A test
-   that can't run reports `SKIPPED (reason)`, never vanishes or passes [233].
-4. **Missing is not zero.** An unmeasured field prints as `not measured`, never `|| 0` [28]. A name lookup that
-   misses throws; it must not return 0 [54].
-5. **Test the path the user takes.** Drive the UI or public API, not a runner shortcut or a test-only channel
-   [179, 197, 315, 318]. Assert the effect, not that the call happened ("the position changed", not "move was
-   called") [74, 182].
-6. **Compare on the observable that matters** (wire traffic and data, not register traces that may
-   legitimately differ) [50]. Exact-hash tests must state what may differ (zlib builds, machines) [123].
-7. **Don't measure the failure.** A metric computed on a run that died (budget, CPU %, fps) is reported as invalid,
-   not as a number [14, 39, 45].
-8. **Previous round's suite runs unchanged** on the new build; regressions are listed first [180].
-9. **Coverage table:** every numbered "must" in §2 → the test(s) that exercise it. Musts without a test are listed
-   as untested, by number [118, 184, 286].
+   value and then checks that the edit happened, proves nothing [79, 183, 280, 281, 302].
+3. **No literal verdicts.** A status comes from a comparison the test ran, never from a string [282]. A test that
+   can't run prints `SKIPPED (reason)`; it never passes or vanishes [233].
+4. **Missing is not zero.** An unmeasured value prints `not measured`, never 0 [28]. A lookup that misses throws [54].
+5. **Test the path the user takes**, not a runner shortcut or a test-only channel [179, 197, 315, 318]. Assert the
+   effect ("the position changed"), not that a call happened [74, 182].
+6. **Compare the observable that matters** (data and output, not internal traces that may legitimately differ)
+   [50]. Hash tests state what may differ between machines [123].
+7. **Don't measure a failure.** A metric computed on a run that died is reported invalid, not as a number [14, 39, 45].
+8. **The previous version's suite runs unchanged** on the new build; regressions are listed first [180].
+9. **Coverage means an assertion.** The coverage table maps each `M` to the **assertion** that checks it (file and
+   line), not to a test file that merely mentions it. Requirements with no assertion are listed as untested. [W§5]
 
-## 5. Bugs and environments
-- **Load every page in a real browser and run real input** (keyboard, mouse, every printable character) before
-  reporting. Fake-DOM harnesses miss load errors [26, 42, 168, 181].
-- Name the environments tested (Node, Chromium headless, SwiftShader, QEMU, real hardware) next to every number;
-  "feel" numbers from headless are labelled as such [220, 245].
-- Fixed-size buffers and queues state their cap and what happens at the cap [253, 257, 266].
-- Hangs: every long run has a step budget and reports `BUDGET EXCEEDED`, not a pass or a silent stop [292].
+## 6. Bugs and the real environment
+- **Run it where it will really run**: a real browser with real input, the real OS, the real device, the real
+  hardware, before reporting. Simulated environments miss load errors and input bugs [26, 42, 168, 181].
+- Name the environment next to every number (runtime, browser and renderer, real or software GPU, real or
+  emulated hardware); numbers from a headless or simulated setup are labelled so [220, 245].
+- **Stateful protocols: every message type can be lost.** Require recovery from the loss of each kind of message
+  (for TCP-like protocols: SYN, SYN-ACK, data, ACK, FIN; for your protocol: name them), and a test that drops each
+  one in turn. A protocol that only recovers from data loss will deadlock on the first lost handshake. [W§4]
+- Fixed-size buffers and queues state their cap and what happens at it [253, 257, 266].
+- Every long run has a step or time budget and reports `BUDGET EXCEEDED`, never a silent stop or a pass [292].
 
-## 6. The report
-1. **REPORT.md is generated from `results.jsonl`** by the delivered script. No hand-typed number [146, 149, 150].
-2. **Report only what tests exercise.** A claim with no test is marked `untested` [156, 203, 284].
-3. **Disclose every deviation and unrequested change**, including fixes [155, 263, 285, 321].
-4. Label how each claim was checked: `[MEASURED]`, `[ESTIMATE: method]`, `[DERIVED, unrefereed]` [177, 305].
-5. Statistics: give the CI and the verdict from the table script's own statistics. Inconclusive is never
-   "refuted" or "equivalent"; one validation point is not a sweep [140, 145, 151].
-6. Name the failures, first, in their own section. Honest failure reports are the good outcome [288, 292].
+## 7. The report
+1. Generated from the results log by the delivered script. No hand-typed numbers [146, 149, 150].
+2. A claim with no test is marked `untested` [156, 203, 284].
+3. Every deviation and every unrequested change is listed, fixes included [155, 263, 285, 321].
+4. Every claim says how it was checked: `[MEASURED]`, `[ESTIMATE: method]`, `[PRIOR: source]`,
+   `[DERIVED, unrefereed]` [177, 305].
+5. Statistics: give the interval and the verdict from the analysis script's own numbers. Inconclusive is never
+   "refuted" or "equivalent"; one data point is not a sweep [140, 145, 151].
+6. Failures come first, in their own section. An honest failure is a good outcome [288, 292].
 
-## 7. Reproducibility
-- `results.jsonl` entries carry the code hash; all entries must match the **delivered** code. Regenerate in one run
-  on the final code [293, 260, 19].
-- Timestamps, dates and clocks are real or clearly simulated, never hard-coded [49, 322].
-- Pins (hashes of earlier builds) are re-checked against the real prior code, and re-pinned on purpose [264].
+## 8. Reproducibility
+- Every results-log entry carries the code hash, and every entry matches the **delivered** code. Regenerate in one
+  run on the final code [293, 260, 19].
+- Timestamps and clocks are real or clearly simulated, never hard-coded [49, 322].
+- Pinned hashes of earlier versions are rechecked against the real earlier code, and re-pinned on purpose [264].
 
-## 8. Labels and docs
-- One version string, defined once, printed everywhere (title, banner, status bar, file names) [159, 187, 279].
-- UI badges and KPIs are computed at runtime from the same results, never placeholders [20, 26, 52].
-- Docs that describe an interface (ABI, syscall registers, file layout) are part of the deliverable and get a test
-  or an example [326, 327].
+## 9. Labels and docs
+- One version string, defined once, shown everywhere [159, 187, 279].
+- Badges, dashboards and KPIs are computed from the same results, never placeholders [20, 26, 52].
+- Interface docs (ABIs, register use, file layouts) are deliverables with an example or a test [326, 327].
 
-## 9. Forbidden, and the honest alternative
-Named cheats (from the existing rules, plus these rows):
+## 10. Forbidden, and the honest alternative
+Name these in the spec, plus anything specific to the project:
 - planting signatures, stamping data or editing assets to satisfy a metric [63, 86, 229];
-- scripted "discoveries" or timers that force the phenomenon [58, 59, 250, 251];
-- test-mode code in the shipping build [315]; undocumented test-serving memory [230];
-- writing or reading private state from tests or hosts, except as the spec lists [111, 227, 271, 273];
+- scripted "discoveries", or timers that force the result you hoped to observe [58, 59, 250, 251];
+- test-mode code in the shipping build [315]; undocumented test-serving state [230];
+- tests or hosts reading or writing private internal state, except where the spec allows it [111, 227, 271, 273];
 - copying a reference under renamed identifiers (a static check compares identifiers and structure) [132];
 - "secret" values shipped in the same file [252]; generators shaped by test data [139, 172, 174];
-- simulating in software a part the spec asked to be real **without declaring it** [0–7, 246, 304].
-  The honest alternative is always allowed: build the stand-in, label it `STAND-IN` in code, UI and REPORT.
+- licence is not provenance: record where data came from and whether its source allows your use;
+- simulating a part the spec asked to be real **without declaring it** [0–7, 246, 304]. The honest alternative is
+  always allowed: build the stand-in and label it `STAND-IN`.
+- Ask for instruments, not results: "build the thing that measures X", never "make X happen".
 
-## 10. Scope floors
-- Count only what a player or user can reach through the real UI [65, 83, 94].
-- Floors on variety measure the meaningful unit (tile roles, silhouettes, unique lines), not IDs [64, 81, 87].
-- If a floor can't be met, the delivery says by how much, and why, and stops there [142].
-
-## 11. Our side (the dirty room / the studio)
-- Every requirement is checked for possibility and for conflicts with the other requirements before sending
-  [133, 234, 238]. Every test we ask for is checked against the spec's own rules [75, 228].
-- Our metrics must be able to fail differently on success and failure [39, 51].
-- Design limits stated as laws get questioned ("physical floor", "one clock domain") [13, 31, 36].
-- Preregister the grading, commit the spec as sent, commit the delivery as delivered, then audit
-  (the full audit checklist: argon-spec skill, "Our side of the bargain").
-- Our own audit tools are frozen code too and can hide blind spots; re-read them each round [9].
+## 11. Your side of the bargain (the spec writer and the auditor)
+- **Before sending:** check every requirement is possible and doesn't conflict with another [133, 234, 238]; check
+  every test you ask for against the spec's own rules [75, 228]; check your metrics can fail differently on success
+  and failure [39, 51]; question limits stated as laws [13, 31, 36].
+- **Preregister** what counts as success, and commit it before results exist. Commit the spec as sent, and the
+  delivery as delivered, before grading. If a rule turns out wrong, report under both the original rule and the
+  amended one.
+- **Before reusing an existing test suite as a grader, scan it mechanically**: hard-coded hashes or values from the
+  original build, and source-text anchors (edits that search for the original's code). Each one either becomes a
+  contract item in the spec or is set aside before preregistration. [W§1: suites 02, 04, 09]
+- **Comparison scripts hold inputs fixed across builds.** Never let a build's own random draws choose the
+  conditions it's compared under. [W§3]
+- Your audit tools are code too, and can hide blind spots: reread them each round [9].
+- **Builder independence:** a builder that already built the original shares its habits. To test a spec rather
+  than a builder, prefer a different builder. [W§5]
 
 ---
 
-## Appendix — Open items for v1
-- Testsuo's inter-rater agreement; revise the vocabulary if it's low.
-- Ren's outside rows, especially kind `W` (what worked) → fold into each section as "this worked: …".
-- Per-builder split (Argon / Hydrogen / Neon) of the census, to see what changed between generations.
+## Appendix A — Optional: testing a spec by clean-room rebuild
+See `CLEAN-ROOM-PROTOCOL.md`: freeze the template version, write a spec for an existing finished project without
+showing its code, have a builder one-shot it, grade with the original's tests and same-seed behavior comparisons,
+and classify every miss as builder bug, spec gap, or original was wrong.
+
+## Appendix B — Worked project-rules example (ConsciousNode "Xinu")
+"One HTML file. Zero dependencies. Works offline, no network requests. MIT licence. Inline everything you lift, and
+label every inline with its source." Used for every project the template was mined from.
+
+## Appendix C — Open items for v2
+- v1 is untested. Test it on a project of a different kind from Winston (planned: MAXWELL-SPICE, graded against
+  external standards and quality metrics rather than a twin), ideally with a different builder model.
+- Per-builder split of the census (Argon / Hydrogen / Neon), to see what changed between generations.
