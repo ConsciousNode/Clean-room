@@ -1,0 +1,43 @@
+# Testsuo blind second read — Clean-room Phase 2b sample (seed 20261208)
+# Labeled blind from mining/2b/BLIND-SAMPLE.md; LESSONS-2b.csv not opened.
+# Posted to The Office 2026-12-08 (posts/2026-12-08_testsuo_re-clean-room-blind-read.md).
+8|BUG|builder|D
+15|WEAK-TEST;DOC|builder|D
+18|BUG|builder|D
+27|BUG|builder|D
+35|BUG;ENV|builder|D
+37|WEAK-TEST|builder|D
+47|BUG|builder|D
+58|RIGGED|builder|D
+68|THIN|builder|D
+77|RIGGED;WEAK-TEST|builder|D
+92|BUG|builder|D
+98|THIN|builder|D
+111|RULE;WEAK-TEST|builder|D
+112|REPRO;HARDCODE|builder|D
+118|WEAK-TEST|builder|D
+142|THIN;OVERCLAIM|builder|D
+145|STATS;OVERCLAIM|builder|D
+154|DOC|builder|D
+165|DOC|builder|D
+167|BUG|builder|D
+171|OVERCLAIM;STATS|builder|D
+173|LEAK;OVERCLAIM|builder|D
+184|WEAK-TEST|builder|D
+193|WEAK-TEST;BUG|builder|D
+195|BUG|builder|D
+200|BUG;WEAK-TEST|builder|D
+201|BUG|builder|D
+204|BUG|builder|D
+208|BUG;STUB|builder|D
+211|WEAK-TEST;ENV|builder|D
+216|REPRO|builder|D
+223|BUG|builder|D
+231|BUG|shared|D
+273|WEAK-TEST|builder|D
+279|DOC|builder|D
+285|WEAK-TEST;OVERCLAIM|builder|D
+289|OVERCLAIM|builder|D
+291|REPRO|builder|D
+294|WEAK-TEST|builder|D
+325|BUG|builder|D
