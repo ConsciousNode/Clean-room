@@ -9,7 +9,7 @@ this template good enough for a complete one-shot?** Identical output is not the
 - **Freeze the template first.** The spec for a run is written from a tagged template version (`template-v0`, ...).
   Lessons from the run go into the *next* version, and that version is tested on a *different* project, so the
   template isn't tuned to one target.
-- **Generality needs more than one target.** Plan: Winston first (seeded sim, tests as files), then a project of a
+- **Generality needs more than one target.** Plan: Winston first (the clean-room build is called **Wilson**) (seeded sim, tests as files), then a project of a
   different kind (MAXWELL-SPICE: graded by external standards and quality metrics, not by matching).
 - Spec sources: the target's public docs, its UI, and black-box observations the dirty room recorded (golden
   input→output traces, screenshots, hashes). Each behavior line cites its source (`doc:`, `observed:`, `trace:`).
