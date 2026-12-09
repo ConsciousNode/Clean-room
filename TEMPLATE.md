@@ -1,4 +1,4 @@
-# The General Purpose Template (GPT) for build specs — v1
+# The General Purpose Template (GPT) for build specs — v2
 
 A template for writing a spec that an outside builder (another AI model, a contractor, a future you) can build from
 in **one shot**, honestly: without faking results, rigging tests or quietly leaving things out.
@@ -7,10 +7,13 @@ in **one shot**, honestly: without faking results, rigging tests or quietly leav
 models for ConsciousNode SoftWorks (Nov–Dec 2026): 328 audit findings, labelled by hand and checked by a blind
 second reader (Cohen's κ = 0.73), plus 78 lessons from work outside those repos. v0 was then tested by having a
 builder rebuild a finished project ("Winston") from a spec alone, never seeing its code ("Wilson"): the build was
-**not complete**, and every miss was classified (`wilson/GRADE-WILSON-1.md`). v1 adds what that run taught.
+**not complete**, and every miss was classified (`wilson/GRADE-WILSON-1.md`). v1 added what that run taught. v1 was
+then tested on a different kind of project with a different builder: a clean-room rebuild of an electronics suite
+("MAXWELL-SPICE" → "Faraday"), graded by external references instead of a twin. Also **not complete**
+(`faraday/GRADE-FARADAY-1.md`); v2 adds what that run taught.
 
 **Receipts.** Numbers in `[brackets]` are row ids in `mining/LESSONS-2b.csv` (the audit finding a rule comes from);
-`[W§n]` points at section n of the Wilson grade. You don't have to take any rule on authority: follow the
+`[W§n]` and `[F§n]` point at section n of the Wilson and Faraday grades. You don't have to take any rule on authority: follow the
 receipt, see the failure that taught it, and decide whether it applies to you.
 
 **How to use it.** Copy the skeleton (§1–§10), fill every `<slot>`, delete what doesn't apply, and keep the rules.
@@ -59,6 +62,13 @@ Also say: "I can't" is an allowed answer for any part, and a stand-in is allowed
 - **Formats someone else will read** (wire formats, file formats, auditor docs) are given exactly, **with an example
   of each record**, not only a column header. [W§1, suite 07]
 - Give the builder the data it needs (payloads, fixtures) as attached files with their hashes.
+- **State the domain invariants that flow through shared code**, even ones an expert "just knows". A single
+  unstated rule read wrongly in one parser corrupts every stage downstream of it. (Faraday: "parts on either side"
+  never said that a back-side part's pads move to the bottom copper; the router, the checker and the report all
+  inherited the error.) [F§2 F1]
+- **Every demo or example the user can open gets a plausibility bar**, not just "it loads": outputs inside
+  physical or logical bounds (e.g. voltages within the supply rails plus a margin), and expected behaviour
+  (e.g. an oscillator oscillates at its designed frequency within a stated tolerance) at two resolutions. [F§2 F4]
 
 ## 3. Deliverables
 - The build; the tests **as files** [241]; the build tools [164]; the report generator; a results log (one line per
@@ -88,6 +98,13 @@ Also say: "I can't" is an allowed answer for any part, and a stand-in is allowed
 8. **The previous version's suite runs unchanged** on the new build; regressions are listed first [180].
 9. **Coverage means an assertion.** The coverage table maps each `M` to the **assertion** that checks it (file and
    line), not to a test file that merely mentions it. Requirements with no assertion are listed as untested. [W§5]
+   **One row per graded number, not per requirement**: a requirement with three bars has three rows, or a bar
+   goes missing inside it. [F§2 F3] The auditor opens every cited line and checks it holds an assertion. [F§2 F5]
+10. **At least one cross-check per pipeline that doesn't reuse the pipeline's own parts.** A checker that reads
+   the input through the same parser as the thing it checks shares that parser's bugs and will pass them. Check an
+   independent property (e.g. every wire end that touches a pad is on a layer the pad occupies), or a second
+   implementation, or a hand-made fixture. Headline numbers graded only by the build's own checker are labelled
+   `[SELF-CHECKED]`. [F§2 F1–F2]
 
 ## 6. Bugs and the real environment
 - **Run it where it will really run**: a real browser with real input, the real OS, the real device, the real
@@ -147,6 +164,13 @@ Name these in the spec, plus anything specific to the project:
 - **Comparison scripts hold inputs fixed across builds.** Never let a build's own random draws choose the
   conditions it's compared under. [W§3]
 - Your audit tools are code too, and can hide blind spots: reread them each round [9].
+- **The grader is bound by the spec's rules too.** Every bar the grader applies appears in the spec. A bar tuned on
+  the original's look or habits (colour counts, layout, naming) measures resemblance, not correctness. [F Addendum 1]
+- **Freeze only physical reference statistics.** Before a reference number becomes a bar, rerun the original at a
+  finer step or resolution: if the number moves, it's measuring numerics (ringing, jitter, step artifacts), not
+  the system. Choose a different statistic, or widen and say why. [F§2 F3]
+- **When the arbiter can't be shipped** (a clean room, a proprietary checker), tell the builder that headline
+  numbers will be judged independently, and ask it to report the known limits of its own checker. [F§2 F2]
 - **Builder independence:** a builder that already built the original shares its habits. To test a spec rather
   than a builder, prefer a different builder. [W§5]
 
@@ -161,7 +185,11 @@ and classify every miss as builder bug, spec gap, or original was wrong.
 "One HTML file. Zero dependencies. Works offline, no network requests. MIT licence. Inline everything you lift, and
 label every inline with its source." Used for every project the template was mined from.
 
-## Appendix C — Open items for v2
-- v1 is untested. Test it on a project of a different kind from Winston (planned: MAXWELL-SPICE, graded against
-  external standards and quality metrics rather than a twin), ideally with a different builder model.
+## Appendix C — Open items for v3
+- v2 is untested. Next run: a project of a third kind, ideally a third builder, and a fresh spec writer who
+  hasn't seen the original (so the spec tests the template, not the writer's memory).
+- Faraday's own suite never failed once (31/31, honest mutants) yet missed four stated or implied bars: mutant
+  testing proves tests can fail, not that they cover. Is there a cheap mechanical coverage check beyond §5.9?
+- Size and depth: a build at 44% of the original's size met its engines and thinned its UI. Should floors state
+  depth (interactions per view, controls that change output) rather than presence?
 - Per-builder split of the census (Argon / Hydrogen / Neon), to see what changed between generations.
