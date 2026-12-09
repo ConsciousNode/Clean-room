@@ -1,0 +1,349 @@
+{
+ "errors": [],
+ "requests": [],
+ "bench": [
+  [
+   "1. Active Circuit KCL Conservation",
+   "< 1.0e-9 A",
+   "0.00e+0 A",
+   "0.0e+0",
+   "PASS"
+  ],
+  [
+   "2. DC Voltage Divider (MNA LU)",
+   "5.000000 V",
+   "5.000000 V",
+   "2.50e-8 V",
+   "PASS"
+  ],
+  [
+   "3. RC Step Response at t = RC (Trap)",
+   "0.63212 V",
+   "0.63395 V",
+   "0.183%",
+   "PASS"
+  ],
+  [
+   "4. Complex AC RLC Resonance f0",
+   "5032.9 Hz",
+   "5064.7 Hz",
+   "0.63%",
+   "PASS"
+  ],
+  [
+   "5. Shockley Diode NR Current Balance",
+   "I_R === I_D",
+   "Vd=0.8586V, I=4.141mA",
+   "1.72e-11 A",
+   "PASS"
+  ],
+  [
+   "6. 2D Maxwell FDTD Courant Stability",
+   "S \u2264 0.7071, finite",
+   "S=0.700, max|Ez|=0.021",
+   "0 NaNs",
+   "PASS"
+  ],
+  [
+   "7. Complex RF Smith Chart |\u0393| (50+j50\u03a9)",
+   "0.44721",
+   "0.44721",
+   "4.02e-9",
+   "PASS"
+  ],
+  [
+   "8. 2D Thermal Heat-Equation PDE",
+   "> 26\u00b0C, bounded",
+   "Peak 117.02\u00b0C",
+   "Stable",
+   "PASS"
+  ],
+  [
+   "9. 6-Net Full-Reversal + OOMB Tile Cache",
+   "6/6 nets, 0 DRC, \u22644 hot",
+   "6/6 (2p), DRC=0, 5543 ev",
+   "8.0 KB",
+   "PASS"
+  ],
+  [
+   "10. KiCad .kicad_pcb & Specctra .ses I/O",
+   "5 footprints parity",
+   "5 FPs, SES 1.5KB",
+   "Exact match",
+   "PASS"
+  ],
+  [
+   "11. Production DRC Width/Clearance Check",
+   "Detect 0.08mm < 0.25mm",
+   "1 flag(s) (WIDTH)",
+   "Caught",
+   "PASS"
+  ],
+  [
+   "12. FDTD Time-Domain \u2192 FFT S-Parameters",
+   "Passive |S11| \u2264 1.0, 40 bins",
+   "min S11=-28.4dB, S21=-14.2dB",
+   "max|\u0393|=0.990",
+   "PASS"
+  ],
+  [
+   "13. 50\u03a9 Microstrip Impedance (FR-4)",
+   "50.00 \u03a9",
+   "W=0.356mm \u2192 50.000\u03a9",
+   "1.0e-10 \u03a9",
+   "PASS"
+  ],
+  [
+   "14. Adjoint .NOISE Johnson-Nyquist (1k\u03a9)",
+   "4.070 nV/\u221aHz",
+   "4.070 nV/\u221aHz",
+   "0.000%",
+   "PASS"
+  ],
+  [
+   "15. Edge-Case 1N4733A 5.1V Zener Clamp",
+   "5.10 \u00b1 0.25 V",
+   "5.177 V",
+   "0.077 V",
+   "PASS"
+  ],
+  [
+   "16. .LIB Parser + Opto Isolation & Xtal Checks",
+   "BF=300, ISOLATION + XTAL flags",
+   "1 model, ISOLATION+XTAL",
+   "Verified",
+   "PASS"
+  ],
+  [
+   "17. v8 4-Net Diff Toggle + Sub-mm Serpentine",
+   "4/4, off=0/on=1, skew\u22640.5mm",
+   "diff 0\u21921, serp=5, retV=2",
+   "skew 0.00mm",
+   "PASS"
+  ],
+  [
+   "18. v8 50\u03a9 Parity + FDTD-Calibrated Crosstalk",
+   "\u0394W=0, FDTD XT(d,L) monotonic",
+   "W=0.356mm, L1=0.144mm",
+   "-3.7dB\u2192-9.4dB",
+   "PASS"
+  ],
+  [
+   "v9-T1. Transform Oracle (0/90/180/270 \u00d7 F/B)",
+   "PASS (0-tolerance)",
+   "maxErr=0.0000\u00b5m, v8CtrlFailed=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T2. Differential Twin (KiCad vs DSN \u2264 1\u00b5m)",
+   "PASS (0-tolerance)",
+   "maxDiff=0.0000\u00b5m (8 pads)",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T3. No Import Shorts (+Overlap Control)",
+   "PASS (0-tolerance)",
+   "clean=0, injected=1",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T4. 6-Layer Planes from File (+Signal Ctrl)",
+   "PASS (0-tolerance)",
+   "powerConns=1 (SIG), ctrlConns=2",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T5. No Inferred Pairs (A+/A- Class Gate)",
+   "PASS (0-tolerance)",
+   "noClass=0, withClass=1",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T6. SES Round Trip (+0.5x Scale Control)",
+   "PASS (0-tolerance)",
+   "maxErr=0.000\u00b5m, halfScaleErr=8139\u00b5m",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T8. Determinism (Bit-Identical Route Hash)",
+   "PASS (0-tolerance)",
+   "hash=0x8642008d",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T10. Routed Means Clean (+Foreign Overlap Ctrl)",
+   "PASS (0-tolerance)",
+   "ctrl=8/8 clean (0 viol), injected=6 clean / 2 viol",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T12. Real Pad-Shape Clearance (Rect/Circle/Oval)",
+   "PASS (0-tolerance)",
+   "at 50\u00b5m=3 err (want 3), at 160\u00b5m=0 err (want 0)",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T13. Cap Honoured (3,000c @ 1,000ms Cap)",
+   "PASS (0-tolerance)",
+   "routingMs=985ms (drcMs=208ms), capped=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T14. KiCad DSN Units (3 Forms \u2264 0.01\u00b5m + v10 Ctrl)",
+   "PASS (0-tolerance)",
+   "err_um=0.0000\u00b5m, err_mil=0.0000\u00b5m, v10Off10x=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T15. Polygon Padstacks (0.65mm Pitch, Area \u2264 1%)",
+   "PASS (0-tolerance)",
+   "shorts=0, areaErr=0.000%, v10CtrlShorts=2",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T16. Via-Wire & Via-Via Clearance (50\u00b5m vs 160\u00b5m)",
+   "PASS (0-tolerance)",
+   "at 50\u00b5m=1VW+1VV, at 160\u00b5m=0+0",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T18. Deterministic Work Budget (3,000c Repeatable)",
+   "PASS (0-tolerance)",
+   "stoppedBy=work_budget, clean=114/114, hash=0xc4c51d4c",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T19. Honest Cut-Off Pass Log (cutOff:true == DRC)",
+   "PASS (0-tolerance)",
+   "cutOff=true, log=114C/207V/2679U vs DRC=114C",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T20. SES Round Trip in KiCad Units (\u2264 1\u00b5m)",
+   "PASS (0-tolerance)",
+   "wires=2, maxEndpointErr=0.0000\u00b5m",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T21. No-Net Pad in DRC (Rect + Poly vs Control)",
+   "PASS (0-tolerance)",
+   "err=2 (H1-1,H2-1), ctrl=0",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T22. No-Net Pad in Router (Detour vs Straight Control)",
+   "PASS (0-tolerance)",
+   "obsClean=1, drc=0, detoured=true, ctrlVias=0",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T23. Router Self-Check == DRC on Vias (Fine-Pitch + Control)",
+   "PASS (0-tolerance)",
+   "finePitch selfChk=0 vs drc=0, injectMatch=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T24. Stall Detection (Stops Early vs Unlimited Control)",
+   "PASS (0-tolerance)",
+   "stoppedBy=stalled, stallPass=3, ctrlPasses=6, hashMatch=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T25. Escalation Before Stalling (Costs Change vs Control)",
+   "PASS (0-tolerance)",
+   "escChanged=true (pass 2->3), ctrlIdentical=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T26. Ladder Pass 1 & Non-Binding 100c Budget",
+   "PASS (0-tolerance)",
+   "p1=true, eqUnl=true, tinyP1=false",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T27. Report Matches Data (Cap & Rip-Up vs Mutated Control)",
+   "PASS (0-tolerance)",
+   "cleanPass=true, mutatedFail=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T28. Fine-Pitch Pin Access (0.65mm & 0.80mm TSSOP + Ctrl)",
+   "PASS (0-tolerance)",
+   "0.65mm=20/20(drc=0), 0.80mm=20/20(drc=0), noAccOpen=8",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T29. Fixed-Via Keep-Out (Off-Grid 0.5mm + 2\u00b5m Control)",
+   "PASS (0-tolerance)",
+   "clean=2/2, drc=0, selfChk=0, ctrl2um=1/1",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T30. Stall With Escalation On (Progress-Based + Ctrl)",
+   "PASS (0-tolerance)",
+   "stoppedBy=stalled, improveP=1->stallP=3, ctrlP=8",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T31. Best Board Kept (Budget & Clock Cut-Off + Ctrl)",
+   "PASS (0-tolerance)",
+   "budRetP=1, eqP1=true, noKeepDiff=true, clkOk=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T32. Router Tally == Self-Check (+Occupancy Corrupt Ctrl)",
+   "PASS (0-tolerance)",
+   "eqBefore=true, afterCorrupt=1 vs 0",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T33. No DRC Slack (-0.5\u00b5m=3 Errors vs +0.5\u00b5m=0)",
+   "PASS (0-tolerance)",
+   "at -0.5\u00b5m=3 (P=1,S=1,VW=1), at +0.5\u00b5m=0",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v9-T34. Ladder Limits (100c Stalled/Converged vs Mutated Ctrl)",
+   "PASS (0-tolerance)",
+   "100c/4L stoppedBy=stalled, checkOk=true, mutFail=true",
+   "OK",
+   "PASS"
+  ],
+  [
+   "v10-T9. Browser Worker Responsiveness",
+   "launch < 50ms, \u2265 2 progress",
+   "launch=4.4ms, progress=4",
+   "OK",
+   "PASS"
+  ]
+ ]
+}

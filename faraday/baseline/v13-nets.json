@@ -1,0 +1,58 @@
+[
+ {
+  "board": "ALU-6U.dsn",
+  "pads": 2806,
+  "nets": 470,
+  "checkedNets": 468,
+  "cleanNets": 46,
+  "violatingNets": 167,
+  "unroutedNets": 255,
+  "totalErrors": 4627,
+  "routerClean": 57,
+  "conns": 1230,
+  "stoppedBy": "max_passes",
+  "wallS": 42.284
+ },
+ {
+  "board": "Control-6U.dsn",
+  "pads": 3970,
+  "nets": 690,
+  "checkedNets": 678,
+  "cleanNets": 72,
+  "violatingNets": 259,
+  "unroutedNets": 347,
+  "totalErrors": 6233,
+  "routerClean": 81,
+  "conns": 1379,
+  "stoppedBy": "max_passes",
+  "wallS": 59.339
+ },
+ {
+  "board": "Video-6U.dsn",
+  "pads": 3600,
+  "nets": 636,
+  "checkedNets": 587,
+  "cleanNets": 81,
+  "violatingNets": 304,
+  "unroutedNets": 202,
+  "totalErrors": 4241,
+  "routerClean": 105,
+  "conns": 1085,
+  "stoppedBy": "max_passes",
+  "wallS": 30.922
+ },
+ {
+  "board": "Memory-6U-placed2.dsn",
+  "pads": 7434,
+  "nets": 1081,
+  "checkedNets": 1059,
+  "cleanNets": 138,
+  "violatingNets": 310,
+  "unroutedNets": 611,
+  "totalErrors": 9717,
+  "routerClean": 145,
+  "conns": 2780,
+  "stoppedBy": "wall_clock",
+  "wallS": 121.88
+ }
+]

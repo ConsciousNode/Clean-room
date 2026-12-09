@@ -1,0 +1,67 @@
+[
+ {
+  "board": "Registers.kicad_pcb",
+  "conns": 467,
+  "clean": 432,
+  "violating": 0,
+  "unrouted": 35,
+  "vias": 435,
+  "copperMM": 9918,
+  "passes": 8,
+  "stoppedBy": "max_passes",
+  "timedOut": false,
+  "wallS": 3.613
+ },
+ {
+  "board": "ALU-6U.dsn",
+  "conns": 1230,
+  "clean": 57,
+  "violating": 313,
+  "unrouted": 860,
+  "vias": 1676,
+  "copperMM": 32343,
+  "passes": 7,
+  "stoppedBy": "max_passes",
+  "timedOut": false,
+  "wallS": 42.797
+ },
+ {
+  "board": "Control-6U.dsn",
+  "conns": 1379,
+  "clean": 81,
+  "violating": 394,
+  "unrouted": 904,
+  "vias": 1875,
+  "copperMM": 40266,
+  "passes": 8,
+  "stoppedBy": "max_passes",
+  "timedOut": false,
+  "wallS": 59.1
+ },
+ {
+  "board": "Video-6U.dsn",
+  "conns": 1085,
+  "clean": 105,
+  "violating": 516,
+  "unrouted": 464,
+  "vias": 1625,
+  "copperMM": 32249,
+  "passes": 8,
+  "stoppedBy": "max_passes",
+  "timedOut": false,
+  "wallS": 31.394
+ },
+ {
+  "board": "Memory-6U-placed2.dsn",
+  "conns": 2780,
+  "clean": 145,
+  "violating": 392,
+  "unrouted": 2243,
+  "vias": 3027,
+  "copperMM": 48515,
+  "passes": 6,
+  "stoppedBy": "wall_clock",
+  "timedOut": true,
+  "wallS": 121.981
+ }
+]

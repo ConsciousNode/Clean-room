@@ -1,0 +1,182 @@
+[
+ {
+  "id": 1,
+  "name": "Transform Oracle (0/90/180/270 × F/B)",
+  "pass": true,
+  "detail": "maxErr=0.0000µm, v8CtrlFailed=true"
+ },
+ {
+  "id": 2,
+  "name": "Differential Twin (KiCad vs DSN ≤ 1µm)",
+  "pass": true,
+  "detail": "maxDiff=0.0000µm (8 pads)"
+ },
+ {
+  "id": 3,
+  "name": "No Import Shorts (+Overlap Control)",
+  "pass": true,
+  "detail": "clean=0, injected=1"
+ },
+ {
+  "id": 4,
+  "name": "6-Layer Planes from File (+Signal Ctrl)",
+  "pass": true,
+  "detail": "powerConns=1 (SIG), ctrlConns=2"
+ },
+ {
+  "id": 5,
+  "name": "No Inferred Pairs (A+/A- Class Gate)",
+  "pass": true,
+  "detail": "noClass=0, withClass=1"
+ },
+ {
+  "id": 6,
+  "name": "SES Round Trip (+0.5x Scale Control)",
+  "pass": true,
+  "detail": "maxErr=0.000µm, halfScaleErr=8139µm"
+ },
+ {
+  "id": 8,
+  "name": "Determinism (Bit-Identical Route Hash)",
+  "pass": true,
+  "detail": "hash=0x8642008d"
+ },
+ {
+  "id": 10,
+  "name": "Routed Means Clean (+Foreign Overlap Ctrl)",
+  "pass": true,
+  "detail": "ctrl=8/8 clean (0 viol), injected=6 clean / 2 viol"
+ },
+ {
+  "id": 12,
+  "name": "Real Pad-Shape Clearance (Rect/Circle/Oval)",
+  "pass": true,
+  "detail": "at 50µm=3 err (want 3), at 160µm=0 err (want 0)"
+ },
+ {
+  "id": 13,
+  "name": "Cap Honoured (3,000c @ 1,000ms Cap)",
+  "pass": true,
+  "detail": "routingMs=985ms (drcMs=140ms), capped=true"
+ },
+ {
+  "id": 14,
+  "name": "KiCad DSN Units (3 Forms ≤ 0.01µm + v10 Ctrl)",
+  "pass": true,
+  "detail": "err_um=0.0000µm, err_mil=0.0000µm, v10Off10x=true"
+ },
+ {
+  "id": 15,
+  "name": "Polygon Padstacks (0.65mm Pitch, Area ≤ 1%)",
+  "pass": true,
+  "detail": "shorts=0, areaErr=0.000%, v10CtrlShorts=2"
+ },
+ {
+  "id": 16,
+  "name": "Via-Wire & Via-Via Clearance (50µm vs 160µm)",
+  "pass": true,
+  "detail": "at 50µm=1VW+1VV, at 160µm=0+0"
+ },
+ {
+  "id": 18,
+  "name": "Deterministic Work Budget (3,000c Repeatable)",
+  "pass": true,
+  "detail": "stoppedBy=work_budget, clean=114/114, hash=0xc4c51d4c"
+ },
+ {
+  "id": 19,
+  "name": "Honest Cut-Off Pass Log (cutOff:true == DRC)",
+  "pass": true,
+  "detail": "cutOff=true, log=114C/207V/2679U vs DRC=114C"
+ },
+ {
+  "id": 20,
+  "name": "SES Round Trip in KiCad Units (≤ 1µm)",
+  "pass": true,
+  "detail": "wires=2, maxEndpointErr=0.0000µm"
+ },
+ {
+  "id": 21,
+  "name": "No-Net Pad in DRC (Rect + Poly vs Control)",
+  "pass": true,
+  "detail": "err=2 (H1-1,H2-1), ctrl=0"
+ },
+ {
+  "id": 22,
+  "name": "No-Net Pad in Router (Detour vs Straight Control)",
+  "pass": true,
+  "detail": "obsClean=1, drc=0, detoured=true, ctrlVias=0"
+ },
+ {
+  "id": 23,
+  "name": "Router Self-Check == DRC on Vias (Fine-Pitch + Control)",
+  "pass": true,
+  "detail": "finePitch selfChk=0 vs drc=0, injectMatch=true"
+ },
+ {
+  "id": 24,
+  "name": "Stall Detection (Stops Early vs Unlimited Control)",
+  "pass": true,
+  "detail": "stoppedBy=stalled, stallPass=3, ctrlPasses=6, hashMatch=true"
+ },
+ {
+  "id": 25,
+  "name": "Escalation Before Stalling (Costs Change vs Control)",
+  "pass": true,
+  "detail": "escChanged=true (pass 2->3), ctrlIdentical=true"
+ },
+ {
+  "id": 26,
+  "name": "Ladder Pass 1 & Non-Binding 100c Budget",
+  "pass": true,
+  "detail": "p1=true, eqUnl=true, tinyP1=false"
+ },
+ {
+  "id": 27,
+  "name": "Report Matches Data (Cap & Rip-Up vs Mutated Control)",
+  "pass": true,
+  "detail": "cleanPass=true, mutatedFail=true"
+ },
+ {
+  "id": 28,
+  "name": "Fine-Pitch Pin Access (0.65mm & 0.80mm TSSOP + Ctrl)",
+  "pass": true,
+  "detail": "0.65mm=20/20(drc=0), 0.80mm=20/20(drc=0), noAccOpen=8"
+ },
+ {
+  "id": 29,
+  "name": "Fixed-Via Keep-Out (Off-Grid 0.5mm + 2µm Control)",
+  "pass": true,
+  "detail": "clean=2/2, drc=0, selfChk=0, ctrl2um=1/1"
+ },
+ {
+  "id": 30,
+  "name": "Stall With Escalation On (Progress-Based + Ctrl)",
+  "pass": true,
+  "detail": "stoppedBy=stalled, improveP=1->stallP=3, ctrlP=8"
+ },
+ {
+  "id": 31,
+  "name": "Best Board Kept (Budget & Clock Cut-Off + Ctrl)",
+  "pass": true,
+  "detail": "budRetP=1, eqP1=true, noKeepDiff=true, clkOk=true"
+ },
+ {
+  "id": 32,
+  "name": "Router Tally == Self-Check (+Occupancy Corrupt Ctrl)",
+  "pass": true,
+  "detail": "eqBefore=true, afterCorrupt=1 vs 0"
+ },
+ {
+  "id": 33,
+  "name": "No DRC Slack (-0.5µm=3 Errors vs +0.5µm=0)",
+  "pass": true,
+  "detail": "at -0.5µm=3 (P=1,S=1,VW=1), at +0.5µm=0"
+ },
+ {
+  "id": 34,
+  "name": "Ladder Limits (100c Stalled/Converged vs Mutated Ctrl)",
+  "pass": true,
+  "detail": "100c/4L stoppedBy=stalled, checkOk=true, mutFail=true"
+ }
+]

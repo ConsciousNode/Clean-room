@@ -1,0 +1,103 @@
+{
+ "pageErrors": [],
+ "rows": [
+  {
+   "id": "A1",
+   "name": "DC voltage divider",
+   "target": "5.000000 V \u00b11e-6",
+   "measured": 4.999999975000001,
+   "pass": true
+  },
+  {
+   "id": "A2",
+   "name": "KCL residual (divider)",
+   "target": "< 1e-9 A",
+   "measured": 0,
+   "pass": true
+  },
+  {
+   "id": "A3",
+   "name": "RC step at t = RC",
+   "target": "0.63212 V \u00b10.005",
+   "measured": 0.6339515647482932,
+   "pass": true
+  },
+  {
+   "id": "A4",
+   "name": "RLC resonance f0",
+   "target": "5032.9 Hz \u00b13%",
+   "measured": 5064.733479646362,
+   "pass": true
+  },
+  {
+   "id": "A5",
+   "name": "Diode Newton-Raphson balance",
+   "target": "|I_R \u2212 I_D| < 1e-7 A",
+   "measured": 1.7172899387241092e-11,
+   "pass": true
+  },
+  {
+   "id": "A6",
+   "name": "Smith |\u0393| of 50+j50 \u03a9",
+   "target": "0.44721 \u00b11e-3",
+   "measured": 0.4472135914750356,
+   "pass": true
+  },
+  {
+   "id": "A7",
+   "name": "Johnson noise 1 k\u03a9",
+   "target": "4.070 nV/\u221aHz \u00b10.5%",
+   "measured": 4.070354734988616,
+   "pass": true
+  },
+  {
+   "id": "A8",
+   "name": "Zener 5.1 V clamp",
+   "target": "5.10 \u00b10.3 V",
+   "measured": 5.176813065593121,
+   "pass": true
+  },
+  {
+   "id": "A9",
+   "name": ".MODEL parser",
+   "target": "1 model, NPN, BF = 300",
+   "measured": "[{\"name\":\"TEST3904\",\"type\":\"NPN\",\"params\":{\"BF\":300,\"beta\":300,\"Is\":6.734e-15}}]",
+   "pass": true
+  },
+  {
+   "id": "A10",
+   "name": "FDTD stability",
+   "target": "S \u2264 0.7071, finite, max|Ez| < 10",
+   "measured": "S=0.7, max=0.02126248925924301",
+   "pass": true
+  },
+  {
+   "id": "A11",
+   "name": "Thermal PDE bounded",
+   "target": "peak in (26, 185) \u00b0C",
+   "measured": 117.01739060974121,
+   "pass": true
+  },
+  {
+   "id": "A12",
+   "name": "50 \u03a9 microstrip width",
+   "target": "|Z0\u221250| < 0.05, 0.2 < W < 0.8 mm",
+   "measured": "W=0.35570563577003667 Z0=50.000000000103064",
+   "pass": true
+  },
+  {
+   "id": "A13",
+   "name": "Stripline narrower than microstrip",
+   "target": "W_strip < W_micro",
+   "measured": "0.14444304388563067 < 0.35570563577003667",
+   "pass": true
+  },
+  {
+   "id": "A14",
+   "name": "Crosstalk monotonic",
+   "target": "XT(3,10) < XT(1,10), XT(1,2) < XT(1,10)",
+   "measured": "-3.7417328671428884,-17.721132953863265,-9.44843300989215",
+   "pass": true
+  }
+ ]
+}
