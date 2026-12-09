@@ -1,0 +1,121 @@
+{
+ "kind": "umbra",
+ "props": [
+  "display",
+  "position",
+  "float",
+  "color",
+  "background-color",
+  "font-size",
+  "font-weight",
+  "text-align",
+  "margin-top",
+  "margin-left",
+  "padding-top",
+  "padding-left",
+  "border-top-width",
+  "white-space"
+ ],
+ "pages": {
+  "box/mixed": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 92,
+   "hitN": 92
+  },
+  "cascade/order": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 5,
+   "hitN": 5
+  },
+  "defaults/mixed-ua": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 63,
+   "hitN": 96
+  },
+  "flex/combo": {
+   "computedOk": 98,
+   "computedN": 98,
+   "computedMiss": [],
+   "hitOk": 68,
+   "hitN": 68
+  },
+  "floats/mix": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 96,
+   "hitN": 96
+  },
+  "grid/auto": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 20,
+   "hitN": 40
+  },
+  "inline/blocks": {
+   "computedOk": 84,
+   "computedN": 84,
+   "computedMiss": [],
+   "hitOk": 78,
+   "hitN": 78
+  },
+  "margins/chain": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 32,
+   "hitN": 32
+  },
+  "overflow/clip": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 42,
+   "hitN": 42
+  },
+  "position/nested": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 170,
+   "hitN": 170
+  },
+  "tables/widths": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 40,
+   "hitN": 60
+  },
+  "text/sizes": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 77,
+   "hitN": 77
+  },
+  "values/mix": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 21,
+   "hitN": 21
+  }
+ },
+ "computed": {
+  "ok": 784,
+  "n": 784
+ },
+ "hit": {
+  "ok": 804,
+  "n": 877
+ },
+ "computedMissByProp": {}
+}

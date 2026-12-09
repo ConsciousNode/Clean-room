@@ -1,0 +1,37 @@
+{
+ "kind": "umbra",
+ "control": "",
+ "pixTol": 32,
+ "pages": {
+  "box/mixed": 0.9803,
+  "cascade/order": 1.0,
+  "defaults/mixed-ua": 0.7294,
+  "flex/combo": 1.0,
+  "floats/mix": 1.0,
+  "grid/auto": 0.9761,
+  "inline/blocks": 1.0,
+  "margins/chain": 1.0,
+  "overflow/clip": 1.0,
+  "position/nested": 1.0,
+  "tables/widths": 1.0,
+  "text/sizes": 0.8953,
+  "values/mix": 1.0
+ },
+ "categories": {
+  "box": 0.9803,
+  "cascade": 1.0,
+  "defaults": 0.7294,
+  "flex": 1.0,
+  "floats": 1.0,
+  "grid": 0.9761,
+  "inline": 1.0,
+  "margins": 1.0,
+  "overflow": 1.0,
+  "position": 1.0,
+  "tables": 1.0,
+  "text": 0.8953,
+  "values": 1.0
+ },
+ "mean": 0.9678,
+ "pagesAt99": 9
+}

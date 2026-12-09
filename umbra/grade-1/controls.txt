@@ -1,0 +1,8 @@
+chromium: 180/180 elements match Chromium (100.0%), reference stable: True
+chromium: 56/56 elements match Chromium (100.0%), reference stable: True
+vanta control=shift: 1/180 elements match Chromium (0.6%), reference stable: True
+chromium: mean pixel agreement 100.00%, pages >= 99%: 39/39
+chromium control=shift: mean pixel agreement 55.09%, pages >= 99%: 0/39
+chromium: computed style 2520/2520 (100.0%), hit test 2779/2779 (100.0%)
+chromium: FLAGGED {"iframe": 18, "pageInLiveDOM": 24}
+vanta: clean {}
