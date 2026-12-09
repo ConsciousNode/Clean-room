@@ -76,10 +76,10 @@ Source: shallow clones of 34 studio repos + SpiralOS + Triton; files named *spec
 - **Outside sources received** (Kham's upload "The cost of boredom", 108 files, hashed): Ant Colosseum
   (3 builds + Kham's feedback to Neon), MAXWELL-SPICE v1–v13 (+5 reports, results.jsonl), Yang-Mills
   (preregistrations v1–v20, checkpoints, syntheses, phase scripts), the Neighs "Full Map" build + REPORT + tests,
-  Neon's free-rein pieces, a bench-errata handoff, and one private commission. These are kept in the dirty
-  room's private notes, not in this public repo; lessons drawn from them will enter LESSONS.csv as rows
-  (project, finding, class) without their contents. The private commission is listed by name only once its owner
-  says so.
+  Neon's free-rein pieces, a bench-errata handoff, and one private commission. MAXWELL-SPICE and Yang-Mills
+  may be named and their lessons quoted here (Kham, 2026-12-08); their files stay out of this repo until Kham
+  publishes them himself. Lessons from all outside sources enter LESSONS.csv as rows (project, finding, class).
+  The private commission is listed by name only once its owner says so.
 - **Prior art inside the studio:** Speedster (a Flash-style studio in a tab) has been built the clean-room way
   from the start: Neon works from behavior specs of Flash, never from Flash code. Its spec/round history is
   already in the mining (12,764 words) and is the closest existing example of this experiment's method.
