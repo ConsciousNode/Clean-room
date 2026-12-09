@@ -1,5 +1,10 @@
 # Master spec template — DRAFT v0 (skeleton)
 
+**What this is:** the studio's general-purpose spec template for outside one-shot builds (Neon, Hydrogen, any
+outside builder), for the kinds of projects ConsciousNode makes: single-file apps, emulators and machines, games,
+instruments and experiments. Project-agnostic on purpose. The clean-room runs (`CLEAN-ROOM-PROTOCOL.md`) are how
+it gets tested, not what it's for.
+
 **Status:** skeleton, 2026-12-08. Built from `mining/LESSONS-2b.csv` (238 hand-labelled defects from 131 audits)
 and the studio's existing twelve rules (the argon-spec skill). Still waiting on: Testsuo's blind second read
 (does the vocabulary hold?) and Ren's rows from the outside sources (MAXWELL-SPICE, Yang-Mills, Ant Colosseum,
@@ -35,9 +40,8 @@ emulator or VM accessors, I/O, consoles, test harnesses, or the auditor's script
 
 ## 2. What it is (behavior, not implementation)
 - Describe what a user and a test can **observe**: inputs, outputs, files, pixels, wire traffic, timings.
-- **Clean-room runs only:** nothing here may come from the target's code. Sources allowed: the target's public docs,
-  its UI, and black-box observations the dirty room recorded (golden input→output traces, screenshots, hashes).
-  Each behavior line cites its source (`doc:`, `observed:`, `trace:`).
+- If tests will call into the app, define that **test-facing interface as a contract**: names, inputs, outputs,
+  units, errors. It is part of the behavior, not the implementation.
 - Every "must" is numbered, so tests and REPORT can point at it.
 
 ## 3. Deliverables
@@ -123,13 +127,7 @@ Named cheats (from the existing rules, plus these rows):
 
 ---
 
-## Appendix A — Clean-room grading (fill in before sending; commit first)
-- Target, version, hash. The original's test suite, run against the clean build unchanged.
-- Differential: the same inputs into both builds; list of observables compared; tolerance per observable.
-- Classification for every mismatch: `builder bug` / `spec gap` / `original was wrong`.
-- Independence check: identifier and structure overlap between the clean build and the original, reported as a number.
-
-## Appendix B — Open items for v1
+## Appendix — Open items for v1
 - Testsuo's inter-rater agreement; revise the vocabulary if it's low.
 - Ren's outside rows, especially kind `W` (what worked) → fold into each section as "this worked: …".
 - Per-builder split (Argon / Hydrogen / Neon) of the census, to see what changed between generations.

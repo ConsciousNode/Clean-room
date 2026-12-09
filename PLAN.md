@@ -1,6 +1,8 @@
 # Clean Room: plan
 
-**Question.** Can a builder (Gemini Neon) reproduce an existing ConsciousNode project from a written spec alone,
+**Goal.** A general-purpose spec template for the kinds of projects the studio makes (`TEMPLATE.md`).
+
+**Test question.** Can a builder (Gemini Neon) reproduce an existing ConsciousNode project from a written spec alone,
 without ever seeing its code? And what does each mismatch tell us about the spec?
 
 **Method: dirty room / clean room.** Borrowed from the clean-room BIOS clones of the 1980s (Phoenix, Compaq):
