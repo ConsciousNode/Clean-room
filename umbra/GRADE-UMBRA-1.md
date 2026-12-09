@@ -28,7 +28,8 @@ Chromium through the contract: layout 180/180 and 56/56; paint 39/39 pages; comp
 
 Layout per category vs Vanta (public): box 8 (6), cascade 13 (7), defaults 15 (1), flex 32 (32), floats 12 (5),
 grid 16 (16), inline 12 (9), margins 12 (5), overflow 11 (9), position 11 (7), tables 17 (3), text 10 (5), values 11 (11).
-**Wins over Vanta: 64 public elements, 18 held-out**: every one of Vanta's findings V1–V14 is fixed in Umbra.
+**Against Vanta, element by element:** public 64 wins, 0 regressions; held-out 23 wins, **5 regressions** (all of
+`grid/auto`, which Vanta lays out correctly; see §3 and Correction 1).
 
 ## 3. Misses (all classified)
 **Held-out layout (10 elements):**
@@ -78,3 +79,10 @@ harness limits. That is template v2 §5.10 and §7 working as intended.
    black-box writes from what the public pages show; a held-out set will reach past that.
 4. **Black-box spec writing worked.** Ren's spec, written without the code, produced a build that beats the
    original on every judge. The template carries the method, not the writer's memory of the original.
+
+## Correction 1 (appended before publication)
+§2 first said the held-out result was "18 wins" and that "every one of Vanta's findings V1–V14 is fixed". Both were
+net or loose claims, and an element-by-element check shows otherwise. Held-out: **23 wins and 5 regressions**
+(`grid/auto` g, a, b, c, d: Vanta 5/5, Umbra 0/5), net +18. Public: 64 wins, 0 regressions. Paint: one public page
+is worse than Vanta's (`defaults/display-none-and-hr` 79.4% vs 88.1%, the inset `hr`). Vanta findings fixed in
+Umbra by measurement: V1–V11, V13 and V14; V12 (glyph placement) is improved, but text pages are still below 99% paint.
