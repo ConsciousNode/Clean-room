@@ -25,7 +25,7 @@ decide for yourself whether it applies to you.
 | Version | State |
 |---|---|
 | v0 | frozen at 4c84063; tested by Wilson (not complete) |
-| v1 | current `TEMPLATE.md`; **untested** — next test on a different kind of project, ideally with a different builder |
+| v1 | frozen at 04bd04d; under test: run 2 (MAXWELL-SPICE v13, builder Gemini Hydrogen) |
 
 See [`TEMPLATE-VERSIONS.md`](TEMPLATE-VERSIONS.md) and [`CLEAN-ROOM-PROTOCOL.md`](CLEAN-ROOM-PROTOCOL.md).
 
