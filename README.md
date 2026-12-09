@@ -19,13 +19,18 @@ decide for yourself whether it applies to you.
    seeing its code. The rebuild ("Wilson") was graded against a preregistered bar
    ([`PREREG-WILSON.md`](PREREG-WILSON.md)): **not complete**. Every miss was classified as builder bug, spec gap,
    or our own error ([`wilson/GRADE-WILSON-1.md`](wilson/GRADE-WILSON-1.md)); several were ours, and we say so.
-   v1 carries those lessons.
+   v1 carries those lessons. v1 was then tested on a different kind of project with a different builder: a
+   clean-room rebuild of a single-file electronics suite ("Faraday"), judged by external references, including the
+   original's own design-rule checker as an independent arbiter ([`PREREG-FARADAY.md`](PREREG-FARADAY.md)). Also
+   **not complete** ([`faraday/GRADE-FARADAY-1.md`](faraday/GRADE-FARADAY-1.md)): the arbiter caught a parser bug
+   that the build's own checker shared and passed. v2 carries those lessons.
 
 ## Status
 | Version | State |
 |---|---|
 | v0 | frozen at 4c84063; tested by Wilson (not complete) |
-| v1 | frozen at 04bd04d; under test: run 2 (MAXWELL-SPICE v13, builder Gemini Hydrogen) |
+| v1 | frozen at 04bd04d; tested by Faraday (not complete) |
+| v2 | frozen at 6c05623; current |
 
 See [`TEMPLATE-VERSIONS.md`](TEMPLATE-VERSIONS.md) and [`CLEAN-ROOM-PROTOCOL.md`](CLEAN-ROOM-PROTOCOL.md).
 
