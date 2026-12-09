@@ -1,0 +1,347 @@
+{
+ "kind": "vanta",
+ "props": [
+  "display",
+  "position",
+  "float",
+  "color",
+  "background-color",
+  "font-size",
+  "font-weight",
+  "text-align",
+  "margin-top",
+  "margin-left",
+  "padding-top",
+  "padding-left",
+  "border-top-width",
+  "white-space"
+ ],
+ "pages": {
+  "box/auto-margins": {
+   "computedOk": 54,
+   "computedN": 56,
+   "computedMiss": [
+    [
+     "a",
+     "margin-left",
+     "242.0px",
+     "auto"
+    ],
+    [
+     "b",
+     "margin-left",
+     "684.0px",
+     "auto"
+    ]
+   ],
+   "hitOk": 40,
+   "hitN": 40
+  },
+  "box/border-box": {
+   "computedOk": 27,
+   "computedN": 28,
+   "computedMiss": [
+    [
+     "b",
+     "padding-left",
+     "78.39px",
+     "10%"
+    ]
+   ],
+   "hitOk": 32,
+   "hitN": 32
+  },
+  "box/content-box": {
+   "computedOk": 28,
+   "computedN": 28,
+   "computedMiss": [],
+   "hitOk": 62,
+   "hitN": 72
+  },
+  "cascade/inheritance": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 96,
+   "hitN": 96
+  },
+  "cascade/specificity": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 18,
+   "hitN": 18
+  },
+  "cascade/structural": {
+   "computedOk": 84,
+   "computedN": 84,
+   "computedMiss": [],
+   "hitOk": 50,
+   "hitN": 64
+  },
+  "defaults/display-none-and-hr": {
+   "computedOk": 69,
+   "computedN": 70,
+   "computedMiss": [
+    [
+     "hr",
+     "color",
+     "rgba(128,128,128,1.0)",
+     "rgba(0,0,0,1.0)"
+    ]
+   ],
+   "hitOk": 64,
+   "hitN": 128
+  },
+  "defaults/headings-paragraphs": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 64,
+   "hitN": 96
+  },
+  "defaults/lists-blockquote": {
+   "computedOk": 82,
+   "computedN": 84,
+   "computedMiss": [
+    [
+     "u",
+     "padding-left",
+     "40.0px",
+     "24.0px"
+    ],
+    [
+     "o",
+     "padding-left",
+     "40.0px",
+     "24.0px"
+    ]
+   ],
+   "hitOk": 92,
+   "hitN": 92
+  },
+  "flex/column-wrap-gap": {
+   "computedOk": 126,
+   "computedN": 126,
+   "computedMiss": [],
+   "hitOk": 60,
+   "hitN": 60
+  },
+  "flex/grow-shrink-basis": {
+   "computedOk": 98,
+   "computedN": 98,
+   "computedMiss": [],
+   "hitOk": 36,
+   "hitN": 36
+  },
+  "flex/justify": {
+   "computedOk": 224,
+   "computedN": 224,
+   "computedMiss": [],
+   "hitOk": 96,
+   "hitN": 96
+  },
+  "floats/left-right-clear": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 10,
+   "hitN": 54
+  },
+  "floats/stacked": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 48,
+   "hitN": 68
+  },
+  "floats/text-wrap": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 12,
+   "hitN": 96
+  },
+  "grid/fixed-tracks": {
+   "computedOk": 98,
+   "computedN": 98,
+   "computedMiss": [],
+   "hitOk": 96,
+   "hitN": 96
+  },
+  "grid/fr-tracks": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 32,
+   "hitN": 32
+  },
+  "grid/placement": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 96,
+   "hitN": 96
+  },
+  "inline/inline-block": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 56,
+   "hitN": 56
+  },
+  "inline/line-height": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 128,
+   "hitN": 160
+  },
+  "inline/wrapping": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 72,
+   "hitN": 85
+  },
+  "margins/empty-and-negative": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 96,
+   "hitN": 96
+  },
+  "margins/parent-child": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 32,
+   "hitN": 32
+  },
+  "margins/siblings": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 32,
+   "hitN": 96
+  },
+  "overflow/bfc-contains-floats": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 76,
+   "hitN": 76
+  },
+  "overflow/fixed-height": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 32,
+   "hitN": 35
+  },
+  "overflow/min-max-height": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 160,
+   "hitN": 160
+  },
+  "position/abs-auto-size": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 80,
+   "hitN": 80
+  },
+  "position/fixed-and-zindex": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 46,
+   "hitN": 50
+  },
+  "position/relative-absolute": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 108,
+   "hitN": 128
+  },
+  "tables/auto-layout": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 0,
+   "hitN": 16
+  },
+  "tables/display-table": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 0,
+   "hitN": 12
+  },
+  "tables/fixed-layout": {
+   "computedOk": 112,
+   "computedN": 112,
+   "computedMiss": [],
+   "hitOk": 0,
+   "hitN": 32
+  },
+  "text/font-sizes": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 128,
+   "hitN": 128
+  },
+  "text/letter-word-spacing": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 35,
+   "hitN": 36
+  },
+  "text/spans-and-breaks": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 20,
+   "hitN": 30
+  },
+  "values/calc-units": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 54,
+   "hitN": 54
+  },
+  "values/custom-props": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 37,
+   "hitN": 37
+  },
+  "values/percent-heights": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 108,
+   "hitN": 108
+  }
+ },
+ "computed": {
+  "ok": 2514,
+  "n": 2520
+ },
+ "hit": {
+  "ok": 2304,
+  "n": 2779
+ },
+ "computedMissByProp": {
+  "padding-left": 3,
+  "margin-left": 2,
+  "color": 1
+ }
+}

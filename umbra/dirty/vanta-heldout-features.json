@@ -1,0 +1,138 @@
+{
+ "kind": "vanta",
+ "props": [
+  "display",
+  "position",
+  "float",
+  "color",
+  "background-color",
+  "font-size",
+  "font-weight",
+  "text-align",
+  "margin-top",
+  "margin-left",
+  "padding-top",
+  "padding-left",
+  "border-top-width",
+  "white-space"
+ ],
+ "pages": {
+  "box/mixed": {
+   "computedOk": 41,
+   "computedN": 42,
+   "computedMiss": [
+    [
+     "b",
+     "margin-left",
+     "156.8px",
+     "auto"
+    ]
+   ],
+   "hitOk": 78,
+   "hitN": 92
+  },
+  "cascade/order": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 5,
+   "hitN": 5
+  },
+  "defaults/mixed-ua": {
+   "computedOk": 69,
+   "computedN": 70,
+   "computedMiss": [
+    [
+     "u",
+     "padding-left",
+     "40.0px",
+     "24.0px"
+    ]
+   ],
+   "hitOk": 64,
+   "hitN": 96
+  },
+  "flex/combo": {
+   "computedOk": 98,
+   "computedN": 98,
+   "computedMiss": [],
+   "hitOk": 68,
+   "hitN": 68
+  },
+  "floats/mix": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 12,
+   "hitN": 96
+  },
+  "grid/auto": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 39,
+   "hitN": 40
+  },
+  "inline/blocks": {
+   "computedOk": 84,
+   "computedN": 84,
+   "computedMiss": [],
+   "hitOk": 78,
+   "hitN": 78
+  },
+  "margins/chain": {
+   "computedOk": 70,
+   "computedN": 70,
+   "computedMiss": [],
+   "hitOk": 0,
+   "hitN": 32
+  },
+  "overflow/clip": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 21,
+   "hitN": 42
+  },
+  "position/nested": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 135,
+   "hitN": 170
+  },
+  "tables/widths": {
+   "computedOk": 56,
+   "computedN": 56,
+   "computedMiss": [],
+   "hitOk": 0,
+   "hitN": 60
+  },
+  "text/sizes": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 77,
+   "hitN": 77
+  },
+  "values/mix": {
+   "computedOk": 42,
+   "computedN": 42,
+   "computedMiss": [],
+   "hitOk": 21,
+   "hitN": 21
+  }
+ },
+ "computed": {
+  "ok": 782,
+  "n": 784
+ },
+ "hit": {
+  "ok": 598,
+  "n": 877
+ },
+ "computedMissByProp": {
+  "margin-left": 1,
+  "padding-left": 1
+ }
+}

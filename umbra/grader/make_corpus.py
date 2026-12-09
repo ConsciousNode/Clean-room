@@ -3,7 +3,7 @@
 Nothing here is specific to any engine; the reference is Chromium. Usage: make_corpus.py <outdir>"""
 import os, sys, json
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-BASE = "html{font:16px/20px Arial,sans-serif;color:#000;background:#fff}"
+BASE = "html{font:16px/20px Arial,sans-serif;color:#000;background:#fff}[id]{background-color:rgba(40,80,200,.4)}"  # the tint is paint-only: it makes every measured box visible to the pixel grader and changes no layout
 LOREM = "The quick brown fox jumps over the lazy dog while seven wizards quietly box and jump."
 P = {}
 def page(cat, name, css, body):

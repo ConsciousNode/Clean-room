@@ -16,7 +16,7 @@ scores 1/180 (the one survivor is a `display:none` element). Chromium's referenc
 
 **Caveat:** these are box-geometry findings. Where Vanta paints something correctly but reports its box differently
 (V9 and V10 may be like this), the pixel comparison still to come will tell. Until then, those two are marked
-"geometry only".
+"geometry only". (Appended: the paint check has since confirmed both; see below.)
 
 | # | Finding | Evidence (page: element, Chromium → Vanta) |
 |---|---|---|
@@ -28,11 +28,20 @@ scores 1/180 (the one survivor is a `display:none` element). Chromium's referenc
 | V6 | `line-height: normal` resolved as 1.2 (Arial in Chromium: 18 px at 16 px) | inline/line-height: b h 18 → 19.2 |
 | V7 | UA list padding 24 px (standard: 40 px); `hr` 1 px tall (standard: 2 px, inset borders); blockquote right margin | defaults/lists-blockquote: l1 x 48 → 24; defaults/display-none-and-hr: hr h 2 → 1 |
 | V8 | Tables: `table-layout: fixed` ignores the first row's column width; `display: table` cells get zero size; `border-spacing: 0` not applied | tables/fixed-layout: c1 w 100 → 285.7; tables/display-table: c1 w 100 → 0; tables/auto-layout: b x 38 → 42 |
-| V9 | Inline elements (`span`, `b`, `em`) report no box (geometry only) | text/spans-and-breaks: s1 [54.25,9,76.5,17] → [8,8,0,0] |
-| V10 | `position: relative` offset not in the reported box (geometry only) | position/relative-absolute: r2 x 23 → 8 |
+| V9 | Inline elements (`span`, `b`, `em`) report no box, **and their backgrounds aren't painted** (confirmed by paint) | text/spans-and-breaks: s1 [54.25,9,76.5,17] → [8,8,0,0] |
+| V10 | `position: relative` offset not applied, **in the box and in the paint** (confirmed by paint) | position/relative-absolute: r2 x 23 → 8 |
 | V11 | `letter-spacing` / `word-spacing` not added to the inline-block's width | text/letter-word-spacing: a w 127.6 → 121.6; b w 155.2 → 135.2 |
 
 A note on the corpus, to be fair to Vanta: the first corpus run scored 2.2%, because V1 shifted every element on
 every page. That was a flaw in our corpus, not a fair score. Every category except `defaults` now states the UA
 defaults it depends on, so one missing default can't hide everything else. `defaults` still tests the UA stylesheet
 on its own.
+| V12 | Glyphs are drawn about 3 px higher inside their line box than Chromium places them (half-leading / baseline). Visual, from the paint images; not yet measured numerically | text/spans-and-breaks paint |
+| V13 | Computed values: `auto` and percentage margins and padding are left unresolved instead of given in px (standard: resolved) | box/auto-margins: margin-left `auto` vs 242px; box/border-box: padding-left `10%` vs 78.39px |
+| V14 | Hit-testing finds nothing inside tables, and follows the misplaced boxes elsewhere | tables/*: 0/60 points |
+
+## Appended 2026-12-09: paint, computed style, hit-testing
+Paint (`grader/grade_paint.py`, edge agreement, controls: Chromium 39/39 pages, Chromium shifted 3 px diagonally 0/39):
+Vanta **13/39 pages at ≥ 99%, mean 80.59%** (flex and grid 100%, values 99.6%; floats 49.9%). Computed style 2514/2520
+(99.8%; the remaining misses are V7 and V13, plus `hr` colour). Hit-testing 2304/2779 (82.9%). V9 and V10 are no
+longer "geometry only": the paint shows them too. All entries remain `[MEASURED, unreviewed by Ed]`.

@@ -1,0 +1,37 @@
+{
+ "kind": "vanta",
+ "control": "",
+ "pixTol": 32,
+ "pages": {
+  "box/mixed": 0.557,
+  "cascade/order": 1.0,
+  "defaults/mixed-ua": 0.6617,
+  "flex/combo": 1.0,
+  "floats/mix": 0.1252,
+  "grid/auto": 0.9465,
+  "inline/blocks": 0.7039,
+  "margins/chain": 0.668,
+  "overflow/clip": 0.8381,
+  "position/nested": 0.5653,
+  "tables/widths": 0.591,
+  "text/sizes": 0.7551,
+  "values/mix": 1.0
+ },
+ "categories": {
+  "box": 0.557,
+  "cascade": 1.0,
+  "defaults": 0.6617,
+  "flex": 1.0,
+  "floats": 0.1252,
+  "grid": 0.9465,
+  "inline": 0.7039,
+  "margins": 0.668,
+  "overflow": 0.8381,
+  "position": 0.5653,
+  "tables": 0.591,
+  "text": 0.7551,
+  "values": 1.0
+ },
+ "mean": 0.724,
+ "pagesAt99": 3
+}
