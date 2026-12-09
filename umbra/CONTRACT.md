@@ -15,7 +15,7 @@ value or a Promise.
 | `renderSelf()` | lays out the page's own source; `{ boxes, nodes, ms }`. |
 
 The engine must do this itself: no iframe, no DOM rendering of the page under test, no `getComputedStyle` /
-`getBoundingClientRect` / `elementFromPoint` on it. The grader checks the source and the paint for this.
+`getBoundingClientRect` / `elementFromPoint` on it. The grader checks this at run time: while each contract call runs, it counts calls to `getBoundingClientRect`, `getClientRects`, `getComputedStyle`, `elementFromPoint(s)`, iframe creation, and the page under test appearing in the live DOM. Any count above 0 is flagged. (The build's own UI may use these APIs freely outside contract calls.)
 
 ## Conditions
 Viewport 800×600, device pixel ratio 1, Chromium (version recorded at grading). Text in Arial at the sizes the pages

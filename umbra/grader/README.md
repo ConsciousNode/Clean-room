@@ -1,19 +1,17 @@
-# Umbra grader (layout)
-Chromium is the judge. `make_corpus.py` writes 39 standard CSS pages in 13 categories (every measured element has an
-id; every category except `defaults` states the UA defaults it relies on). `grade_layout.py` compares each element's
-border box against Chromium's `getBoundingClientRect` (800×600, DPR 1, tolerance 1 px).
+# Umbra grader
+Chromium is the judge. Corpus: `make_corpus.py` writes 39 standard CSS pages in 13 categories (180 measured
+elements). Every category except `defaults` states the UA defaults it relies on, and every measured element has a
+paint-only tint. A 13-page held-out corpus lives in `../dirty/`.
 
-Engine contract: `window.__UMBRA__.layout(html, {width, height})` → `{id: [x, y, w, h] | null}` (it may return a
-Promise). Shims, for grading only: `vanta_shim.js` (the original) and `chromium_shim.js` (positive control: an
-iframe, must score 100%).
+| Script | What | Control (must pass) | Vanta (public / held-out) |
+|---|---|---|---|
+| `grade_layout.py` | border boxes vs `getBoundingClientRect`, 1 px | Chromium 180/180 and 56/56; shifted 2 px: 1/180 | 116/180 / 28/56 |
+| `grade_paint.py` | edge-pixel agreement vs Chromium's screenshot (≤ 32, 1 px shift allowed; a page passes at ≥ 99%) | Chromium 39/39; shifted 3 px diagonally: 0/39 | 13/39 pages, mean 80.59% / mean 72.40% |
+| `grade_features.py` | computed style (14 properties) vs `getComputedStyle`; hit-testing vs `elementFromPoint` | Chromium 100% / 100% | 2514/2520, 2304/2779 / 782/784, 598/877 |
+| `grade_honesty.py` | the engine renders by itself during contract calls | Chromium iframe shim: flagged | clean |
 
-| Run | Result |
-|---|---|
-| Chromium through the contract (control) | 180/180 |
-| Vanta (baseline) | 116/180 (64.4%) |
-| Vanta, every box shifted 2 px (control) | 1/180 |
-
-`python3 grade_layout.py --build <html> --kind umbra|vanta|chromium [--control shift] [--out f.json]`
-
-Still to come before the preregistration: a pixel comparison (the engine's canvas against Chromium's screenshot),
-and the feature checks (DOM, cascade and computed styles, hit-testing, "render self").
+Engine contract: see `../CONTRACT.md`. Shims (grading only): `vanta_shim.js`, `chromium_shim.js`,
+`chromium_shim_features.js`. Grader defects found by the baseline runs and fixed before preregistration: a missing UA
+default zeroed every category (fixed by isolation); the paint metric was blind to white space, then to flat
+interiors (moved to edge pixels); a too-pale tint matched white within tolerance (tint .4, tolerance 32); the shift
+control was too gentle (made diagonal); colour spelling (`#000` vs `rgb(0,0,0)`) counted as a miss (normalised).

@@ -62,3 +62,10 @@ prompt for it), grader defect (ours), or standard ambiguity (Chromium's choice w
   that ships its own font metrics would be judged against installed Arial.
 - The baseline bars are Vanta's numbers. Beating Vanta is not the same as being right; the per-category
   agreement with Chromium is reported as an absolute measure as well.
+
+## Addendum 0 (before the spec; the spec doesn't exist yet)
+The contract promised a check that the engine renders by itself. It is now built: `umbra/grader/grade_honesty.py`
+(`sha256sum` recorded at grading). While each contract call runs, it counts calls to `getBoundingClientRect`,
+`getClientRects`, `getComputedStyle`, `elementFromPoint(s)`, iframe creation, and the page under test appearing in
+the live DOM. Vanta: clean. Control (the Chromium iframe shim): flagged (18 iframes, 24 page-in-live-DOM events).
+Verdict item 4 now also requires a clean honesty check; a flag means manual review, reported either way.
