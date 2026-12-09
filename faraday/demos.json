@@ -1,0 +1,824 @@
+{
+ "source": "MAXWELL-SPICE v13 presets, compiled circuits recorded by the studio as data (component ids, types, nodes, params), with the stated analysis settings and v13 reference statistics on the probe nodes.",
+ "demos": {
+  "chua": {
+   "name": "Chua's Chaotic Attractor",
+   "tStop": 0.015,
+   "nSteps": 1024,
+   "probes": [
+    "n1",
+    "n2"
+   ],
+   "components": [
+    {
+     "id": "NR1",
+     "type": "CHUA",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "Ga": -0.000757576,
+      "Gb": -0.000409091,
+      "Bp": 1
+     }
+    },
+    {
+     "id": "C1",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "C": 1e-08,
+      "ic": 0.15
+     }
+    },
+    {
+     "id": "R1",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "R": 1650
+     }
+    },
+    {
+     "id": "C2",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "C": 1e-07,
+      "ic": 0
+     }
+    },
+    {
+     "id": "L1",
+     "type": "L",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "L": 0.018,
+      "Rs": 12.5
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n1": {
+     "rms": 1.7687914339267936,
+     "min": -2.861167914530309,
+     "max": 2.861945988581194,
+     "meanCrossings": 9,
+     "finite": true
+    },
+    "n2": {
+     "rms": 0.24377840435072676,
+     "min": -0.5847374598811823,
+     "max": 0.5906279987915681,
+     "meanCrossings": 88,
+     "finite": true
+    }
+   }
+  },
+  "fuzz": {
+   "name": "Diode Overdrive / Fuzz Pedal",
+   "tStop": 0.005,
+   "nSteps": 1024,
+   "probes": [
+    "n3",
+    "n1"
+   ],
+   "components": [
+    {
+     "id": "V1",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "wave": "sine",
+      "dc": 0,
+      "amp": 0.6,
+      "freq": 440
+     }
+    },
+    {
+     "id": "R1",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "R": 1000
+     }
+    },
+    {
+     "id": "U1",
+     "type": "OPAMP",
+     "partName": null,
+     "nodes": [
+      "0",
+      "n2",
+      "n3"
+     ],
+     "params": {
+      "gain": 20000,
+      "rail": 9,
+      "Rout": 50
+     }
+    },
+    {
+     "id": "Rf",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n3"
+     ],
+     "params": {
+      "R": 10000
+     }
+    },
+    {
+     "id": "D1",
+     "type": "D",
+     "partName": null,
+     "nodes": [
+      "n4",
+      "0"
+     ],
+     "params": {
+      "Is": 2e-11,
+      "N": 1.4
+     }
+    },
+    {
+     "id": "D2",
+     "type": "D",
+     "partName": null,
+     "nodes": [
+      "0",
+      "n4"
+     ],
+     "params": {
+      "Is": 2e-11,
+      "N": 1.4
+     }
+    },
+    {
+     "id": "R2",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n3",
+      "n4"
+     ],
+     "params": {
+      "R": 1000
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n3": {
+     "rms": 4.19433276991395,
+     "min": -5.995683015910982,
+     "max": 5.995683015910968,
+     "meanCrossings": 5,
+     "finite": true
+    },
+    "n1": {
+     "rms": 0.4197144061883894,
+     "min": -0.5999965766233036,
+     "max": 0.5999965766233036,
+     "meanCrossings": 5,
+     "finite": true
+    }
+   }
+  },
+  "bjt_amp": {
+   "name": "NPN Common-Emitter Amplifier",
+   "tStop": 0.004,
+   "nSteps": 1024,
+   "probes": [
+    "n4",
+    "n1"
+   ],
+   "components": [
+    {
+     "id": "V1",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "wave": "sine",
+      "dc": 0,
+      "amp": 0.04,
+      "freq": 1000
+     }
+    },
+    {
+     "id": "Cin",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "C": 1e-05
+     }
+    },
+    {
+     "id": "Rb1",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n3",
+      "n2"
+     ],
+     "params": {
+      "R": 33000
+     }
+    },
+    {
+     "id": "Rb2",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "R": 6800
+     }
+    },
+    {
+     "id": "Q1",
+     "type": "NPN",
+     "partName": null,
+     "nodes": [
+      "n4",
+      "n2",
+      "n5"
+     ],
+     "params": {
+      "beta": 140,
+      "Is": 1e-14
+     }
+    },
+    {
+     "id": "Rc",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n3",
+      "n4"
+     ],
+     "params": {
+      "R": 2200
+     }
+    },
+    {
+     "id": "Re",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n5",
+      "0"
+     ],
+     "params": {
+      "R": 470
+     }
+    },
+    {
+     "id": "Vcc",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n3",
+      "0"
+     ],
+     "params": {
+      "wave": "dc",
+      "dc": 12,
+      "amp": 0,
+      "freq": 1
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n4": {
+     "rms": 5.697478695825717,
+     "min": 5.462053078489416,
+     "max": 11.999999603481777,
+     "meanCrossings": 20,
+     "finite": true
+    },
+    "n1": {
+     "rms": 0.028270457194746582,
+     "min": -0.039999952846015506,
+     "max": 0.03999995284601541,
+     "meanCrossings": 20,
+     "finite": true
+    }
+   }
+  },
+  "rlc": {
+   "name": "RLC Resonant Bandpass Tank",
+   "tStop": 0.005,
+   "nSteps": 1024,
+   "probes": [
+    "n3",
+    "n1"
+   ],
+   "components": [
+    {
+     "id": "V1",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "wave": "square",
+      "dc": 0,
+      "amp": 2.5,
+      "freq": 500
+     }
+    },
+    {
+     "id": "R1",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "R": 120
+     }
+    },
+    {
+     "id": "L1",
+     "type": "L",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n3"
+     ],
+     "params": {
+      "L": 0.0025,
+      "Rs": 2
+     }
+    },
+    {
+     "id": "C1",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n3",
+      "0"
+     ],
+     "params": {
+      "C": 1e-06
+     }
+    },
+    {
+     "id": "Rload",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n3",
+      "0"
+     ],
+     "params": {
+      "R": 1000
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n3": {
+     "rms": 2.0265736693337817,
+     "min": -2.2301107420039643,
+     "max": 2.2301317587740854,
+     "meanCrossings": 5,
+     "finite": true
+    },
+    "n1": {
+     "rms": 2.5,
+     "min": -2.5,
+     "max": 2.5,
+     "meanCrossings": 4,
+     "finite": true
+    }
+   }
+  },
+  "bridge": {
+   "name": "Full-Wave Bridge Rectifier + RC Filter",
+   "tStop": 0.025,
+   "nSteps": 1024,
+   "probes": [
+    "n1"
+   ],
+   "components": [
+    {
+     "id": "V1",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "wave": "sine",
+      "dc": 0,
+      "amp": 8,
+      "freq": 120
+     }
+    },
+    {
+     "id": "D1",
+     "type": "D",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "Is": 1e-11,
+      "N": 1.5
+     }
+    },
+    {
+     "id": "D2",
+     "type": "D",
+     "partName": null,
+     "nodes": [
+      "0",
+      "0"
+     ],
+     "params": {
+      "Is": 1e-11,
+      "N": 1.5
+     }
+    },
+    {
+     "id": "C1",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "C": 2.2e-05
+     }
+    },
+    {
+     "id": "Rload",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "R": 680
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n1": {
+     "rms": 5.65409143894932,
+     "min": -7.999915122961198,
+     "max": 7.999915122961198,
+     "meanCrossings": 6,
+     "finite": true
+    }
+   }
+  },
+  "multivib": {
+   "name": "BJT Astable Multivibrator",
+   "tStop": 0.015,
+   "nSteps": 1024,
+   "probes": [
+    "n2",
+    "n3"
+   ],
+   "components": [
+    {
+     "id": "Vcc",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "wave": "dc",
+      "dc": 5,
+      "amp": 0,
+      "freq": 1
+     }
+    },
+    {
+     "id": "Rc1",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "R": 1000
+     }
+    },
+    {
+     "id": "Rb1",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "R": 22000
+     }
+    },
+    {
+     "id": "Rb2",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n3"
+     ],
+     "params": {
+      "R": 24000
+     }
+    },
+    {
+     "id": "Rc2",
+     "type": "R",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "n4"
+     ],
+     "params": {
+      "R": 1000
+     }
+    },
+    {
+     "id": "C1",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n3"
+     ],
+     "params": {
+      "C": 4.7e-08,
+      "ic": 0.5
+     }
+    },
+    {
+     "id": "C2",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n4"
+     ],
+     "params": {
+      "C": 4.7e-08,
+      "ic": 0
+     }
+    },
+    {
+     "id": "Q1",
+     "type": "NPN",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n2",
+      "0"
+     ],
+     "params": {
+      "beta": 120
+     }
+    },
+    {
+     "id": "Q2",
+     "type": "NPN",
+     "partName": null,
+     "nodes": [
+      "n4",
+      "n3",
+      "0"
+     ],
+     "params": {
+      "beta": 120
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n2": {
+     "rms": 0.6932575779819308,
+     "min": 0.6092413072490765,
+     "max": 0.7081344446159772,
+     "meanCrossings": 18,
+     "finite": true
+    },
+    "n3": {
+     "rms": 0.696565757560492,
+     "min": 0.26962411507563644,
+     "max": 0.7137048025961797,
+     "meanCrossings": 9,
+     "finite": true
+    }
+   }
+  },
+  "cmos": {
+   "name": "CMOS Inverter (NMOS + PMOS)",
+   "tStop": 0.004,
+   "nSteps": 1024,
+   "probes": [
+    "n2",
+    "n1"
+   ],
+   "components": [
+    {
+     "id": "V1",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n1",
+      "0"
+     ],
+     "params": {
+      "wave": "triangle",
+      "dc": 2.5,
+      "amp": 2.5,
+      "freq": 500
+     }
+    },
+    {
+     "id": "Vdd",
+     "type": "V",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "wave": "dc",
+      "dc": 5,
+      "amp": 0,
+      "freq": 1
+     }
+    },
+    {
+     "id": "M1",
+     "type": "PMOS",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n1",
+      "n2"
+     ],
+     "params": {
+      "Vth": 1.1,
+      "kp": 0.015
+     }
+    },
+    {
+     "id": "M2",
+     "type": "NMOS",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "n1",
+      "0"
+     ],
+     "params": {
+      "Vth": 1.1,
+      "kp": 0.015
+     }
+    },
+    {
+     "id": "Cload",
+     "type": "C",
+     "partName": null,
+     "nodes": [
+      "n2",
+      "0"
+     ],
+     "params": {
+      "C": 2e-08
+     }
+    },
+    {
+     "id": "GND1",
+     "type": "GND",
+     "partName": null,
+     "nodes": [
+      "0"
+     ],
+     "params": {}
+    }
+   ],
+   "reference": {
+    "n2": {
+     "rms": 5,
+     "min": 5,
+     "max": 5,
+     "meanCrossings": 0,
+     "finite": true
+    },
+    "n1": {
+     "rms": 2.8863985932925758,
+     "min": 0.00244379276635609,
+     "max": 4.997556207233644,
+     "meanCrossings": 9,
+     "finite": true
+    }
+   }
+  }
+ }
+}

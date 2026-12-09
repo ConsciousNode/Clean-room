@@ -1,0 +1,160 @@
+{
+ "kind": "v13",
+ "checks": [
+  {
+   "id": "B2:schematic",
+   "name": "view renders: schematic",
+   "target": ">= 3 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 3,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:library",
+   "name": "view renders: library",
+   "target": ">= 3 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 4,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:pcb",
+   "name": "view renders: pcb",
+   "target": ">= 3 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 3,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:netlist",
+   "name": "view renders: netlist",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:sweep",
+   "name": "view renders: sweep",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:audio",
+   "name": "view renders: audio",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:verify",
+   "name": "view renders: verify",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:chua",
+   "name": "demo loads and simulates: chua",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:fuzz",
+   "name": "demo loads and simulates: fuzz",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:bjt_amp",
+   "name": "demo loads and simulates: bjt_amp",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:rlc",
+   "name": "demo loads and simulates: rlc",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:bridge",
+   "name": "demo loads and simulates: bridge",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:multivib",
+   "name": "demo loads and simulates: multivib",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:cmos",
+   "name": "demo loads and simulates: cmos",
+   "target": "ok",
+   "measured": {
+    "ok": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B4",
+   "name": "in-page bench (self-report)",
+   "target": "all rows pass, >= 18 rows",
+   "measured": {
+    "rows": 49,
+    "fails": []
+   },
+   "pass": true
+  },
+  {
+   "id": "B1",
+   "name": "zero page errors, zero network requests",
+   "target": "0 / 0",
+   "measured": {
+    "errors": [],
+    "requests": []
+   },
+   "pass": true
+  }
+ ],
+ "pass": 16,
+ "total": 16
+}

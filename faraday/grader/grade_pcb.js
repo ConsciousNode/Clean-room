@@ -67,13 +67,15 @@ for (const f of (QUICK ? ['ALU-6U.dsn'] : Object.keys(BASE))) safe('P3:' + f, 'r
   push('P4:' + f, 'own DRC agrees with reference DRC', 'clean nets within ±2%', { own: own.cleanNets, ref: d.cleanNets }, Math.abs(own.cleanNets - d.cleanNets) <= Math.max(1, 0.02 * d.cleanNets));
   // P5. SES round trip: re-reading its own SES reproduces its routed copper (wire count, vias, endpoints ≤ 1 µm)
   const g = C.pcb.getRoutes(b), r = C.pcb.parseSES(ses); let maxErr = 0;
-  // SES groups wires by net, so order differs: compare per (net, layer) after a canonical sort of endpoints.
-  const key = (w) => w.net + '|' + w.layer;
-  const canon = (ws) => { const m = new Map(); for (const w of ws) { const k = key(w); if (!m.has(k)) m.set(k, []); m.get(k).push(w); }
-    for (const a of m.values()) a.sort((p, q) => (p.pts[0].xUm - q.pts[0].xUm) || (p.pts[0].yUm - q.pts[0].yUm) || (p.pts.length - q.pts.length)); return m; };
-  const A = canon(g.wires), B = canon(r.wires);
-  for (const [k, aw] of A) { const bw = B.get(k) || []; if (bw.length !== aw.length) { maxErr = Infinity; break; }
-    for (let i = 0; i < aw.length; i++) for (const e of [0, aw[i].pts.length - 1]) { const a = aw[i].pts[e], c = bw[i].pts[Math.min(e, bw[i].pts.length - 1)]; maxErr = Math.max(maxErr, Math.hypot(a.xUm - c.xUm, a.yUm - c.yUm)); } }
+  // SES groups wires by net, so order differs: pair each wire with its nearest unused wire of the same net, layer
+  // and point count (matching on both endpoints, either direction), then take the worst endpoint error.
+  const key = (w) => w.net + '|' + w.layer + '|' + w.pts.length;
+  const groups = new Map(); for (const w of r.wires) { const k = key(w); if (!groups.has(k)) groups.set(k, []); groups.get(k).push({ w, used: false }); }
+  const ends = (w) => [w.pts[0], w.pts[w.pts.length - 1]];
+  const dist = (p, q) => { const [a0, a1] = ends(p), [b0, b1] = ends(q); const f = Math.max(Math.hypot(a0.xUm - b0.xUm, a0.yUm - b0.yUm), Math.hypot(a1.xUm - b1.xUm, a1.yUm - b1.yUm)); const rv = Math.max(Math.hypot(a0.xUm - b1.xUm, a0.yUm - b1.yUm), Math.hypot(a1.xUm - b0.xUm, a1.yUm - b0.yUm)); return Math.min(f, rv); };
+  for (const w of g.wires) { const cand = groups.get(key(w)) || []; let best = null, bd = Infinity;
+    for (const c of cand) if (!c.used) { const d = dist(w, c.w); if (d < bd) { bd = d; best = c; } if (bd === 0) break; }
+    if (!best) { maxErr = Infinity; break; } best.used = true; maxErr = Math.max(maxErr, bd); }
   push('P5:' + f, 'SES round trip', 'same wire and via counts, endpoints ≤ 1 µm', { wires: [g.wires.length, r.wires.length], vias: [g.vias.length, r.vias.length], maxErrUm: maxErr }, g.wires.length === r.wires.length && g.vias.length === r.vias.length && maxErr <= 1);
 });
 // Control: the reference DRC must reject a board whose copper was shifted 3 mm (the adapter carries information)

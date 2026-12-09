@@ -1,0 +1,233 @@
+{
+ "kind": "v13",
+ "build": "maxwell_spice.html",
+ "buildSha256": "40095bfb6d307f3936e1d65418f07d0189975ee5f88a5c135b47dd547c1c3420",
+ "pass": 18,
+ "total": 18,
+ "rows": [
+  {
+   "id": "P1:ALU-6U.dsn",
+   "name": "parse ALU-6U.dsn",
+   "target": "pads 2806, nets 470",
+   "measured": {
+    "pads": 2806,
+    "nets": 470,
+    "footprints": 191
+   },
+   "pass": true
+  },
+  {
+   "id": "P1:Control-6U.dsn",
+   "name": "parse Control-6U.dsn",
+   "target": "pads 3970, nets 690",
+   "measured": {
+    "pads": 3970,
+    "nets": 690,
+    "footprints": 251
+   },
+   "pass": true
+  },
+  {
+   "id": "P1:Video-6U.dsn",
+   "name": "parse Video-6U.dsn",
+   "target": "pads 3600, nets 636",
+   "measured": {
+    "pads": 3600,
+    "nets": 636,
+    "footprints": 206
+   },
+   "pass": true
+  },
+  {
+   "id": "P1:Memory-6U-placed2.dsn",
+   "name": "parse Memory-6U-placed2.dsn",
+   "target": "pads 7434, nets 1081",
+   "measured": {
+    "pads": 7434,
+    "nets": 1081,
+    "footprints": 477
+   },
+   "pass": true
+  },
+  {
+   "id": "P2",
+   "name": "determinism (ALU, seed 7, 2 passes, budget 3e6)",
+   "target": "identical SES hash twice",
+   "measured": [
+    "fc0b75c76bff884a",
+    "fc0b75c76bff884a"
+   ],
+   "pass": true
+  },
+  {
+   "id": "P3:ALU-6U.dsn",
+   "name": "route ALU-6U.dsn",
+   "target": "v13-DRC clean nets ≥ 46, wall ≤ 125 s",
+   "measured": {
+    "cleanNets": 46,
+    "violatingNets": 167,
+    "unroutedNets": 255,
+    "wallS": 31.447,
+    "stoppedBy": "max_passes"
+   },
+   "pass": true
+  },
+  {
+   "id": "P4:ALU-6U.dsn",
+   "name": "own DRC agrees with reference DRC",
+   "target": "clean nets within ±2%",
+   "measured": {
+    "own": 46,
+    "ref": 46
+   },
+   "pass": true
+  },
+  {
+   "id": "P5:ALU-6U.dsn",
+   "name": "SES round trip",
+   "target": "same wire and via counts, endpoints ≤ 1 µm",
+   "measured": {
+    "wires": [
+     2539,
+     2539
+    ],
+    "vias": [
+     1676,
+     1676
+    ],
+    "maxErrUm": 0.06046486583946061
+   },
+   "pass": true
+  },
+  {
+   "id": "P3:Control-6U.dsn",
+   "name": "route Control-6U.dsn",
+   "target": "v13-DRC clean nets ≥ 72, wall ≤ 125 s",
+   "measured": {
+    "cleanNets": 72,
+    "violatingNets": 259,
+    "unroutedNets": 347,
+    "wallS": 41.008,
+    "stoppedBy": "max_passes"
+   },
+   "pass": true
+  },
+  {
+   "id": "P4:Control-6U.dsn",
+   "name": "own DRC agrees with reference DRC",
+   "target": "clean nets within ±2%",
+   "measured": {
+    "own": 72,
+    "ref": 72
+   },
+   "pass": true
+  },
+  {
+   "id": "P5:Control-6U.dsn",
+   "name": "SES round trip",
+   "target": "same wire and via counts, endpoints ≤ 1 µm",
+   "measured": {
+    "wires": [
+     2823,
+     2823
+    ],
+    "vias": [
+     1875,
+     1875
+    ],
+    "maxErrUm": 0.05824946352252671
+   },
+   "pass": true
+  },
+  {
+   "id": "P3:Video-6U.dsn",
+   "name": "route Video-6U.dsn",
+   "target": "v13-DRC clean nets ≥ 81, wall ≤ 125 s",
+   "measured": {
+    "cleanNets": 81,
+    "violatingNets": 304,
+    "unroutedNets": 202,
+    "wallS": 22.86,
+    "stoppedBy": "max_passes"
+   },
+   "pass": true
+  },
+  {
+   "id": "P4:Video-6U.dsn",
+   "name": "own DRC agrees with reference DRC",
+   "target": "clean nets within ±2%",
+   "measured": {
+    "own": 81,
+    "ref": 81
+   },
+   "pass": true
+  },
+  {
+   "id": "P5:Video-6U.dsn",
+   "name": "SES round trip",
+   "target": "same wire and via counts, endpoints ≤ 1 µm",
+   "measured": {
+    "wires": [
+     2477,
+     2477
+    ],
+    "vias": [
+     1625,
+     1625
+    ],
+    "maxErrUm": 0.05882176468718891
+   },
+   "pass": true
+  },
+  {
+   "id": "P3:Memory-6U-placed2.dsn",
+   "name": "route Memory-6U-placed2.dsn",
+   "target": "v13-DRC clean nets ≥ 138, wall ≤ 125 s",
+   "measured": {
+    "cleanNets": 138,
+    "violatingNets": 310,
+    "unroutedNets": 611,
+    "wallS": 106.81,
+    "stoppedBy": "max_passes"
+   },
+   "pass": true
+  },
+  {
+   "id": "P4:Memory-6U-placed2.dsn",
+   "name": "own DRC agrees with reference DRC",
+   "target": "clean nets within ±2%",
+   "measured": {
+    "own": 138,
+    "ref": 138
+   },
+   "pass": true
+  },
+  {
+   "id": "P5:Memory-6U-placed2.dsn",
+   "name": "SES round trip",
+   "target": "same wire and via counts, endpoints ≤ 1 µm",
+   "measured": {
+    "wires": [
+     4702,
+     4702
+    ],
+    "vias": [
+     3026,
+     3026
+    ],
+    "maxErrUm": 0.06155485359628499
+   },
+   "pass": true
+  },
+  {
+   "id": "PC",
+   "name": "positive control: shifted copper fails",
+   "target": "clean nets drop",
+   "measured": {
+    "good": 34,
+    "bad": 0
+   },
+   "pass": true
+  }
+ ]
+}
