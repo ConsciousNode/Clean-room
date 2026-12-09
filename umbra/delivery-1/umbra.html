@@ -1,0 +1,4558 @@
+<!DOCTYPE html>
+<!--
+  Umbra — A Clean-Room HTML & CSS Rendering Engine in One File
+  MIT License
+
+  Copyright (c) 2026 Umbra Contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umbra — HTML &amp; CSS Rendering Engine</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1e222e;
+    --border: #2c3142;
+    --text: #e6e9f2;
+    --muted: #939bb0;
+    --accent: #6c8cff;
+    --accent-2: #4b6ee8;
+    --danger: #f06565;
+    --ok: #3fcf8e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    overflow: hidden;
+  }
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+    color: var(--text);
+    margin-right: 6px;
+  }
+  .brand span { color: var(--accent); }
+  button, select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover, select:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--accent-2); }
+  button.active {
+    background: var(--accent-2);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .spacer { flex: 1; }
+  main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .editor-pane {
+    width: 38%;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .pane-header {
+    padding: 6px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  textarea {
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background: #11141c;
+    color: #dfe4f2;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 10px;
+  }
+  #html-input { flex: 3; border-bottom: 1px solid var(--border); }
+  #css-input { flex: 1; min-height: 90px; }
+  .output-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg);
+  }
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 6px 10px 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--bg);
+    color: var(--text);
+    border-color: var(--border);
+    font-weight: 600;
+  }
+  .tab-panel {
+    display: none;
+    flex: 1;
+    overflow: auto;
+    padding: 14px;
+    min-height: 0;
+  }
+  .tab-panel.active { display: block; }
+  #canvas-wrap {
+    position: relative;
+    display: inline-block;
+    background: #fff;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
+  }
+  #umbra-canvas {
+    display: block;
+    cursor: default;
+  }
+  #umbra-canvas.inspecting { cursor: crosshair; }
+  #inspect-bar {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #inspect-bar strong { color: var(--text); }
+  pre.tree-view {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: #d6dcf0;
+  }
+  .tree-node {
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .tree-node:hover { background: var(--panel-2); }
+  .tree-node.selected { background: rgba(108, 140, 255, 0.25); color: #fff; }
+  table.prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  table.prop-table th, table.prop-table td {
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.prop-table th { color: var(--muted); font-weight: 600; }
+  footer#stats-bar {
+    display: flex;
+    gap: 16px;
+    padding: 6px 14px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  footer#stats-bar span strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">UMBRA <span>Engine</span></div>
+    <button id="btn-render" class="primary" title="Render (Ctrl/Cmd+Enter)">Render</button>
+    <button id="btn-render-self" title="Render Umbra's own HTML source">Render Self</button>
+    <button id="btn-inspect" title="Toggle Inspect Mode">Inspect</button>
+    <label for="viewport-select" style="color:var(--muted);font-size:12px;">Viewport:</label>
+    <select id="viewport-select">
+      <option value="800" selected>800 px</option>
+      <option value="768">768 px</option>
+      <option value="375">375 px</option>
+      <option value="responsive">Responsive</option>
+    </select>
+    <label for="example-select" style="color:var(--muted);font-size:12px;">Examples:</label>
+    <select id="example-select"></select>
+    <div class="spacer"></div>
+  </header>
+  <main>
+    <section class="editor-pane">
+      <div class="pane-header"><span>HTML Source</span><span>Ctrl/Cmd + Enter</span></div>
+      <textarea id="html-input" spellcheck="false"></textarea>
+      <div class="pane-header"><span>Extra CSS (prepended)</span><span>optional</span></div>
+      <textarea id="css-input" spellcheck="false" placeholder="/* Optional CSS prepended before document &lt;style&gt; blocks */"></textarea>
+    </section>
+    <section class="output-pane">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="rendered" role="tab">Rendered</button>
+        <button class="tab" data-tab="dom" role="tab">DOM tree</button>
+        <button class="tab" data-tab="computed" role="tab">Computed</button>
+        <button class="tab" data-tab="boxes" role="tab">Boxes</button>
+      </div>
+      <div id="panel-rendered" class="tab-panel active">
+        <div id="canvas-wrap">
+          <canvas id="umbra-canvas" width="800" height="600"></canvas>
+        </div>
+        <div id="inspect-bar">Click <strong>Inspect</strong> and click anywhere on the canvas to inspect an element.</div>
+      </div>
+      <div id="panel-dom" class="tab-panel">
+        <div id="dom-tree"></div>
+      </div>
+      <div id="panel-computed" class="tab-panel">
+        <div id="computed-header" style="margin-bottom:8px;color:var(--muted);">Select an element from Inspect or the DOM tree.</div>
+        <table class="prop-table">
+          <thead><tr><th>Property</th><th>Computed Value</th></tr></thead>
+          <tbody id="computed-tbody"></tbody>
+        </table>
+      </div>
+      <div id="panel-boxes" class="tab-panel">
+        <div id="boxes-tree"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="stats-bar">
+    <span>Time: <strong id="stat-ms">0.0</strong> ms</span>
+    <span>DPR: <strong id="stat-dpr">1</strong></span>
+    <span>Nodes: <strong id="stat-nodes">0</strong></span>
+    <span>Boxes: <strong id="stat-boxes">0</strong></span>
+    <span>Line boxes: <strong id="stat-lines">0</strong></span>
+    <span>Stacking contexts: <strong id="stat-sc">0</strong></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+// ============================================================================
+// SHARED CONSTANTS & UTILITIES
+// ============================================================================
+
+const VOID_ELEMENTS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+  'link', 'meta', 'param', 'source', 'track', 'wbr'
+]);
+
+const RAW_TEXT_ELEMENTS = new Set(['style', 'script', 'title', 'textarea']);
+
+const P_CLOSING_TAGS = new Set([
+  'address', 'article', 'aside', 'blockquote', 'details', 'div', 'dl',
+  'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3',
+  'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'main', 'menu', 'nav', 'ol',
+  'p', 'pre', 'section', 'table', 'ul'
+]);
+
+const NAMED_COLORS = {
+  transparent: [0, 0, 0, 0],
+  black: [0, 0, 0, 1], white: [255, 255, 255, 1], red: [255, 0, 0, 1],
+  green: [0, 128, 0, 1], blue: [0, 0, 255, 1], yellow: [255, 255, 0, 1],
+  cyan: [0, 255, 255, 1], aqua: [0, 255, 255, 1], magenta: [255, 0, 255, 1],
+  fuchsia: [255, 0, 255, 1], gray: [128, 128, 128, 1], grey: [128, 128, 128, 1],
+  silver: [192, 192, 192, 1], maroon: [128, 0, 0, 1], olive: [128, 128, 0, 1],
+  lime: [0, 255, 0, 1], teal: [0, 128, 128, 1], navy: [0, 0, 128, 1],
+  purple: [128, 0, 128, 1], orange: [255, 165, 0, 1], pink: [255, 192, 203, 1],
+  brown: [165, 42, 42, 1], gold: [255, 215, 0, 1], indigo: [75, 0, 130, 1],
+  violet: [238, 130, 238, 1], coral: [255, 127, 80, 1], crimson: [220, 20, 60, 1],
+  darkblue: [0, 0, 139, 1], darkgray: [169, 169, 169, 1], darkgrey: [169, 169, 169, 1],
+  darkgreen: [0, 100, 0, 1], darkred: [139, 0, 0, 1], lightblue: [173, 216, 230, 1],
+  lightgray: [211, 211, 211, 1], lightgrey: [211, 211, 211, 1], lightgreen: [144, 238, 144, 1],
+  skyblue: [135, 206, 235, 1], slategray: [112, 128, 144, 1], slategrey: [112, 128, 144, 1],
+  steelblue: [70, 130, 180, 1], tomato: [255, 99, 71, 1], wheat: [245, 222, 179, 1],
+  whitesmoke: [245, 245, 245, 1], rebeccapurple: [102, 51, 153, 1],
+  beige: [245, 245, 220, 1], ivory: [255, 255, 240, 1], khaki: [240, 230, 140, 1],
+  lavender: [230, 230, 250, 1], salmon: [250, 128, 114, 1], tan: [210, 180, 140, 1],
+  turquoise: [64, 224, 208, 1], plum: [221, 160, 221, 1], orchid: [218, 112, 214, 1],
+  chocolate: [210, 105, 30, 1], firebrick: [178, 34, 34, 1], forestgreen: [34, 139, 34, 1],
+  midnightblue: [25, 25, 112, 1], royalblue: [65, 105, 225, 1], seagreen: [46, 139, 87, 1],
+  sienna: [160, 82, 45, 1], dodgerblue: [30, 144, 255, 1], hotpink: [255, 105, 180, 1],
+  gainsboro: [220, 220, 220, 1], ghostwhite: [248, 248, 255, 1], snow: [255, 250, 250, 1]
+};
+
+const INHERITED_PROPS = new Set([
+  'color', 'font-family', 'font-size', 'font-weight', 'font-style',
+  'line-height', 'text-align', 'white-space', 'letter-spacing',
+  'word-spacing', 'text-indent', 'visibility', 'list-style-type',
+  'border-collapse', 'border-spacing'
+]);
+
+const INITIAL_VALUES = {
+  'display': 'inline',
+  'position': 'static',
+  'float': 'none',
+  'clear': 'none',
+  'box-sizing': 'content-box',
+  'width': 'auto',
+  'height': 'auto',
+  'min-width': 'auto',
+  'max-width': 'none',
+  'min-height': 'auto',
+  'max-height': 'none',
+  'margin-top': '0px',
+  'margin-right': '0px',
+  'margin-bottom': '0px',
+  'margin-left': '0px',
+  'padding-top': '0px',
+  'padding-right': '0px',
+  'padding-bottom': '0px',
+  'padding-left': '0px',
+  'border-top-width': '3px',
+  'border-right-width': '3px',
+  'border-bottom-width': '3px',
+  'border-left-width': '3px',
+  'border-top-style': 'none',
+  'border-right-style': 'none',
+  'border-bottom-style': 'none',
+  'border-left-style': 'none',
+  'border-top-color': 'currentcolor',
+  'border-right-color': 'currentcolor',
+  'border-bottom-color': 'currentcolor',
+  'border-left-color': 'currentcolor',
+  'color': 'rgb(0, 0, 0)',
+  'background-color': 'rgba(0, 0, 0, 0)',
+  'font-family': 'serif',
+  'font-size': '16px',
+  'font-weight': '400',
+  'font-style': 'normal',
+  'line-height': 'normal',
+  'text-align': 'start',
+  'white-space': 'normal',
+  'letter-spacing': 'normal',
+  'word-spacing': '0px',
+  'text-indent': '0px',
+  'vertical-align': 'baseline',
+  'visibility': 'visible',
+  'overflow-x': 'visible',
+  'overflow-y': 'visible',
+  'top': 'auto',
+  'right': 'auto',
+  'bottom': 'auto',
+  'left': 'auto',
+  'z-index': 'auto',
+  'flex-direction': 'row',
+  'flex-wrap': 'nowrap',
+  'justify-content': 'normal',
+  'align-items': 'normal',
+  'align-self': 'auto',
+  'flex-grow': '0',
+  'flex-shrink': '1',
+  'flex-basis': 'auto',
+  'row-gap': 'normal',
+  'column-gap': 'normal',
+  'grid-template-columns': 'none',
+  'grid-template-rows': 'none',
+  'grid-auto-rows': 'auto',
+  'grid-auto-columns': 'auto',
+  'grid-column-start': 'auto',
+  'grid-column-end': 'auto',
+  'grid-row-start': 'auto',
+  'grid-row-end': 'auto',
+  'table-layout': 'auto',
+  'border-collapse': 'separate',
+  'border-spacing': '0px',
+  'list-style-type': 'disc'
+};
+
+// Chromium LayoutUnit uses 1/64 px fixed-point (truncating toward zero)
+function toLayoutUnit(v) {
+  if (!Number.isFinite(v)) return 0;
+  return Math.trunc(v * 64) / 64;
+}
+
+function clamp(v, lo, hi) {
+  if (hi !== null && hi !== undefined && v > hi) v = hi;
+  if (lo !== null && lo !== undefined && v < lo) v = lo;
+  return v;
+}
+
+// Reusable offscreen canvas for text measurement (allowed by §3.1)
+let _measureCtx = null;
+function getMeasureCtx() {
+  if (!_measureCtx) {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    _measureCtx = c.getContext('2d');
+  }
+  return _measureCtx;
+}
+
+function makeCanvasFont(style) {
+  const fs = style._fontStyle || 'normal';
+  const fw = style._fontWeight || 400;
+  const sz = style._fontSize || 16;
+  const fam = style._fontFamily || 'serif';
+  return `${fs} ${fw} ${sz}px ${fam}`;
+}
+
+function getFontMetrics(style) {
+  const ctx = getMeasureCtx();
+  ctx.font = makeCanvasFont(style);
+  const m = ctx.measureText('Hg');
+  const fontSize = style._fontSize || 16;
+  const ascent = Math.round(m.fontBoundingBoxAscent !== undefined ? m.fontBoundingBoxAscent : fontSize * 0.875);
+  const descent = Math.round(m.fontBoundingBoxDescent !== undefined ? m.fontBoundingBoxDescent : fontSize * 0.1875);
+  const contentHeight = ascent + descent;
+  // TrueType hhea lineGap ratio for Arial/Liberation Sans is 67/2048
+  const lineGap = Math.round(fontSize * 67 / 2048);
+  const normalLineHeight = contentHeight + lineGap;
+  return { ascent, descent, contentHeight, lineGap, normalLineHeight };
+}
+
+function measureTextWidth(text, style) {
+  if (!text) return 0;
+  const ctx = getMeasureCtx();
+  ctx.font = makeCanvasFont(style);
+  const ls = style._letterSpacing || 0;
+  const ws = style._wordSpacing || 0;
+  let w = ctx.measureText(text).width;
+  if (ls !== 0) {
+    // M21: letter-spacing added after every character, including the last
+    w += ls * text.length;
+  }
+  if (ws !== 0) {
+    let spaces = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text.charCodeAt(i) === 32) spaces++;
+    }
+    w += ws * spaces;
+  }
+  return w;
+}
+
+// ============================================================================
+// STAGE 1: HTML PARSER (M1)
+// ============================================================================
+
+function decodeEntities(str) {
+  if (!str || str.indexOf('&') === -1) return str;
+  const named = {
+    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00A0',
+    mdash: '\u2014', ndash: '\u2013', copy: '\u00A9', hellip: '\u2026',
+    lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201C', rdquo: '\u201D'
+  };
+  return str.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (m, code) => {
+    if (code[0] === '#') {
+      const n = code[1] === 'x' || code[1] === 'X'
+        ? parseInt(code.slice(2), 16)
+        : parseInt(code.slice(1), 10);
+      return Number.isFinite(n) && n >= 0 && n <= 0x10FFFF ? String.fromCodePoint(n) : m;
+    }
+    return named[code] !== undefined ? named[code] : m;
+  });
+}
+
+function parseHTML(html) {
+  let nodeCount = 0;
+  function makeNode(type, tag, attrs, text) {
+    nodeCount++;
+    return {
+      type, // 'document' | 'element' | 'text'
+      tag: tag || null,
+      attrs: attrs || {},
+      text: text || '',
+      children: [],
+      parent: null,
+      id: attrs && attrs.id ? attrs.id : null,
+      classes: attrs && attrs.class ? attrs.class.trim().split(/\s+/).filter(Boolean) : []
+    };
+  }
+
+  function append(parent, child) {
+    child.parent = parent;
+    parent.children.push(child);
+    return child;
+  }
+
+  const doc = makeNode('document', '#document');
+  const stack = [doc];
+  const len = html.length;
+  let pos = 0;
+
+  function current() { return stack[stack.length - 1]; }
+
+  function closeTag(tagName) {
+    for (let i = stack.length - 1; i >= 1; i--) {
+      if (stack[i].tag === tagName) {
+        stack.length = i;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function popIf(tagSet) {
+    if (stack.length > 1 && tagSet.has(current().tag)) {
+      stack.pop();
+    }
+  }
+
+  while (pos < len) {
+    const lt = html.indexOf('<', pos);
+    if (lt === -1) {
+      const txt = decodeEntities(html.slice(pos));
+      if (txt) append(current(), makeNode('text', null, null, txt));
+      break;
+    }
+    if (lt > pos) {
+      const txt = decodeEntities(html.slice(pos, lt));
+      if (txt) append(current(), makeNode('text', null, null, txt));
+      pos = lt;
+    }
+
+    // Comment
+    if (html.startsWith('<!--', pos)) {
+      const end = html.indexOf('-->', pos + 4);
+      pos = end === -1 ? len : end + 3;
+      continue;
+    }
+
+    // Doctype or declaration
+    if (html.startsWith('<!', pos) || html.startsWith('<?', pos)) {
+      const end = html.indexOf('>', pos + 2);
+      pos = end === -1 ? len : end + 1;
+      continue;
+    }
+
+    // End tag
+    if (html.startsWith('</', pos)) {
+      const end = html.indexOf('>', pos + 2);
+      if (end === -1) break;
+      const tagName = html.slice(pos + 2, end).trim().toLowerCase();
+      closeTag(tagName);
+      pos = end + 1;
+      continue;
+    }
+
+    // Start tag
+    let i = pos + 1;
+    while (i < len && !/[\s/>]/.test(html[i])) i++;
+    const tagName = html.slice(pos + 1, i).toLowerCase();
+    if (!tagName || !/^[a-z][a-z0-9:-]*$/i.test(tagName)) {
+      append(current(), makeNode('text', null, null, '<'));
+      pos += 1;
+      continue;
+    }
+
+    const attrs = {};
+    let selfClosing = false;
+    while (i < len) {
+      while (i < len && /\s/.test(html[i])) i++;
+      if (i >= len) break;
+      if (html[i] === '>') { i++; break; }
+      if (html[i] === '/' && html[i + 1] === '>') { selfClosing = true; i += 2; break; }
+      const nameStart = i;
+      while (i < len && !/[\s=/>]/.test(html[i])) i++;
+      const attrName = html.slice(nameStart, i).toLowerCase();
+      while (i < len && /\s/.test(html[i])) i++;
+      let attrVal = '';
+      if (html[i] === '=') {
+        i++;
+        while (i < len && /\s/.test(html[i])) i++;
+        if (html[i] === '"' || html[i] === "'") {
+          const quote = html[i++];
+          const valStart = i;
+          while (i < len && html[i] !== quote) i++;
+          attrVal = decodeEntities(html.slice(valStart, i));
+          if (i < len) i++;
+        } else {
+          const valStart = i;
+          while (i < len && !/[\s>]/.test(html[i])) i++;
+          attrVal = decodeEntities(html.slice(valStart, i));
+        }
+      }
+      if (attrName) attrs[attrName] = attrVal;
+    }
+    pos = i;
+
+    // Implied end tags (M1)
+    if (P_CLOSING_TAGS.has(tagName)) {
+      popIf(new Set(['p']));
+    }
+    if (tagName === 'li') {
+      popIf(new Set(['li']));
+    } else if (tagName === 'td' || tagName === 'th') {
+      popIf(new Set(['td', 'th']));
+    } else if (tagName === 'tr') {
+      popIf(new Set(['td', 'th']));
+      popIf(new Set(['tr']));
+      // Implied tbody inside table (M1)
+      if (current().tag === 'table') {
+        const tbody = append(current(), makeNode('element', 'tbody', {}));
+        stack.push(tbody);
+      }
+    } else if (tagName === 'thead' || tagName === 'tbody' || tagName === 'tfoot') {
+      popIf(new Set(['td', 'th']));
+      popIf(new Set(['tr']));
+      popIf(new Set(['thead', 'tbody', 'tfoot']));
+    }
+
+    const el = makeNode('element', tagName, attrs);
+    append(current(), el);
+
+    if (RAW_TEXT_ELEMENTS.has(tagName) && !selfClosing) {
+      const closeRe = new RegExp(`</${tagName}\\s*>`, 'i');
+      const rest = html.slice(pos);
+      const m = closeRe.exec(rest);
+      const rawText = m ? rest.slice(0, m.index) : rest;
+      if (rawText) append(el, makeNode('text', null, null, rawText));
+      pos = m ? pos + m.index + m[0].length : len;
+      continue;
+    }
+
+    if (!selfClosing && !VOID_ELEMENTS.has(tagName)) {
+      stack.push(el);
+    }
+  }
+
+  // Normalize implied html / head / body (M1)
+  let htmlEl = doc.children.find((c) => c.type === 'element' && c.tag === 'html');
+  if (!htmlEl) {
+    htmlEl = makeNode('element', 'html', {});
+    const oldChildren = doc.children.slice();
+    doc.children = [];
+    append(doc, htmlEl);
+    const headEl = append(htmlEl, makeNode('element', 'head', {}));
+    const bodyEl = append(htmlEl, makeNode('element', 'body', {}));
+    for (const ch of oldChildren) {
+      if (ch.type === 'element' && ch.tag === 'head') {
+        for (const hc of ch.children) append(headEl, hc);
+      } else if (ch.type === 'element' && ch.tag === 'body') {
+        for (const bc of ch.children) append(bodyEl, bc);
+      } else if (ch.type === 'element' && ['style', 'meta', 'link', 'title'].includes(ch.tag)) {
+        append(headEl, ch);
+      } else {
+        append(bodyEl, ch);
+      }
+    }
+  } else {
+    let headEl = htmlEl.children.find((c) => c.type === 'element' && c.tag === 'head');
+    let bodyEl = htmlEl.children.find((c) => c.type === 'element' && c.tag === 'body');
+    if (!headEl) {
+      headEl = makeNode('element', 'head', {});
+      headEl.parent = htmlEl;
+      htmlEl.children.unshift(headEl);
+    }
+    if (!bodyEl) {
+      bodyEl = makeNode('element', 'body', {});
+      const stray = htmlEl.children.filter((c) => c !== headEl && !(c.type === 'element' && c.tag === 'body'));
+      htmlEl.children = [headEl];
+      append(htmlEl, bodyEl);
+      for (const s of stray) append(bodyEl, s);
+    }
+  }
+
+  doc._nodeCount = nodeCount;
+  return doc;
+}
+
+// ============================================================================
+// STAGE 2: CSS PARSER (M2, M5, M6)
+// ============================================================================
+
+function stripCSSComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function splitTopLevel(str, delim) {
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  let quote = null;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (quote) {
+      cur += ch;
+      if (ch === quote && str[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+    if (ch === '(' || ch === '[') { depth++; cur += ch; continue; }
+    if (ch === ')' || ch === ']') { depth = Math.max(0, depth - 1); cur += ch; continue; }
+    if (depth === 0 && ch === delim) {
+      parts.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim() !== '' || parts.length > 0) parts.push(cur);
+  return parts;
+}
+
+function splitWhitespaceTopLevel(str) {
+  const tokens = [];
+  let cur = '';
+  let depth = 0;
+  let quote = null;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (quote) {
+      cur += ch;
+      if (ch === quote && str[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+    if (ch === '(' || ch === '[') { depth++; cur += ch; continue; }
+    if (ch === ')' || ch === ']') { depth = Math.max(0, depth - 1); cur += ch; continue; }
+    if (depth === 0 && /\s/.test(ch)) {
+      if (cur) { tokens.push(cur); cur = ''; }
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+
+function parseColor(raw) {
+  if (!raw) return null;
+  const s = raw.trim().toLowerCase();
+  if (NAMED_COLORS[s]) return NAMED_COLORS[s].slice();
+  if (s[0] === '#') {
+    const hex = s.slice(1);
+    if (/^[0-9a-f]{3}$/.test(hex)) {
+      return [
+        parseInt(hex[0] + hex[0], 16),
+        parseInt(hex[1] + hex[1], 16),
+        parseInt(hex[2] + hex[2], 16),
+        1
+      ];
+    }
+    if (/^[0-9a-f]{4}$/.test(hex)) {
+      return [
+        parseInt(hex[0] + hex[0], 16),
+        parseInt(hex[1] + hex[1], 16),
+        parseInt(hex[2] + hex[2], 16),
+        parseInt(hex[3] + hex[3], 16) / 255
+      ];
+    }
+    if (/^[0-9a-f]{6}$/.test(hex)) {
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16),
+        1
+      ];
+    }
+    if (/^[0-9a-f]{8}$/.test(hex)) {
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16),
+        parseInt(hex.slice(6, 8), 16) / 255
+      ];
+    }
+    return null;
+  }
+  const m = s.match(/^rgba?\(([^)]+)\)$/);
+  if (m) {
+    const inner = m[1].trim();
+    let parts;
+    if (inner.includes(',')) {
+      parts = inner.split(',').map((p) => p.trim());
+    } else {
+      const slash = inner.split('/');
+      parts = slash[0].trim().split(/\s+/);
+      if (slash[1]) parts.push(slash[1].trim());
+    }
+    if (parts.length < 3 || parts.length > 4) return null;
+    const rgb = parts.slice(0, 3).map((p) => {
+      if (p.endsWith('%')) return Math.round(clamp(parseFloat(p) * 2.55, 0, 255));
+      return Math.round(clamp(parseFloat(p), 0, 255));
+    });
+    if (rgb.some((n) => !Number.isFinite(n))) return null;
+    let a = 1;
+    if (parts.length === 4) {
+      a = parts[3].endsWith('%') ? parseFloat(parts[3]) / 100 : parseFloat(parts[3]);
+      if (!Number.isFinite(a)) return null;
+      a = clamp(a, 0, 1);
+    }
+    return [rgb[0], rgb[1], rgb[2], a];
+  }
+  return null;
+}
+
+function formatColor(rgba) {
+  if (!rgba) return 'rgba(0, 0, 0, 0)';
+  const [r, g, b, a] = rgba;
+  if (a >= 0.9999) return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+  // Format alpha cleanly like Chromium (e.g., 0.4, 0)
+  const aStr = a <= 0.0001 ? '0' : String(Number(a.toFixed(6)));
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${aStr})`;
+}
+
+const BORDER_STYLES = new Set([
+  'none', 'hidden', 'dotted', 'dashed', 'solid', 'double', 'groove', 'ridge', 'inset', 'outset'
+]);
+const BORDER_WIDTH_KEYWORDS = { thin: '1px', medium: '3px', thick: '5px' };
+
+function isLengthOrCalc(tok) {
+  if (!tok) return false;
+  const t = tok.trim().toLowerCase();
+  if (t === '0') return true;
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)(px|em|rem|%|vw|vh|pt|cm|mm|in|pc|ch|ex)$/.test(t)) return true;
+  if (t.startsWith('calc(') || t.startsWith('var(')) return true;
+  return false;
+}
+
+function expandShorthand(prop, value) {
+  const out = [];
+  const v = value.trim();
+
+  // Four-sided shorthands
+  if (prop === 'margin' || prop === 'padding') {
+    const toks = splitWhitespaceTopLevel(v);
+    if (toks.length === 1) {
+      out.push([`${prop}-top`, toks[0]], [`${prop}-right`, toks[0]], [`${prop}-bottom`, toks[0]], [`${prop}-left`, toks[0]]);
+    } else if (toks.length === 2) {
+      out.push([`${prop}-top`, toks[0]], [`${prop}-right`, toks[1]], [`${prop}-bottom`, toks[0]], [`${prop}-left`, toks[1]]);
+    } else if (toks.length === 3) {
+      out.push([`${prop}-top`, toks[0]], [`${prop}-right`, toks[1]], [`${prop}-bottom`, toks[2]], [`${prop}-left`, toks[1]]);
+    } else if (toks.length === 4) {
+      out.push([`${prop}-top`, toks[0]], [`${prop}-right`, toks[1]], [`${prop}-bottom`, toks[2]], [`${prop}-left`, toks[3]]);
+    }
+    return out;
+  }
+
+  if (prop === 'border-width' || prop === 'border-style' || prop === 'border-color') {
+    const suffix = prop.slice('border-'.length);
+    const toks = splitWhitespaceTopLevel(v);
+    const vals = toks.length === 1 ? [toks[0], toks[0], toks[0], toks[0]]
+      : toks.length === 2 ? [toks[0], toks[1], toks[0], toks[1]]
+      : toks.length === 3 ? [toks[0], toks[1], toks[2], toks[1]]
+      : toks.length === 4 ? toks : null;
+    if (vals) {
+      out.push(
+        [`border-top-${suffix}`, vals[0]],
+        [`border-right-${suffix}`, vals[1]],
+        [`border-bottom-${suffix}`, vals[2]],
+        [`border-left-${suffix}`, vals[3]]
+      );
+    }
+    return out;
+  }
+
+  if (prop === 'border' || prop === 'border-top' || prop === 'border-right' || prop === 'border-bottom' || prop === 'border-left') {
+    const sides = prop === 'border' ? ['top', 'right', 'bottom', 'left'] : [prop.slice('border-'.length)];
+    const toks = splitWhitespaceTopLevel(v);
+    let bw = '3px', bs = 'none', bc = 'currentcolor';
+    for (const t of toks) {
+      const tl = t.toLowerCase();
+      if (BORDER_STYLES.has(tl)) bs = tl;
+      else if (BORDER_WIDTH_KEYWORDS[tl]) bw = BORDER_WIDTH_KEYWORDS[tl];
+      else if (isLengthOrCalc(tl)) bw = t;
+      else if (tl === 'currentcolor' || parseColor(tl) || tl.startsWith('var(')) bc = t;
+    }
+    for (const s of sides) {
+      out.push([`border-${s}-width`, bw], [`border-${s}-style`, bs], [`border-${s}-color`, bc]);
+    }
+    return out;
+  }
+
+  if (prop === 'background') {
+    const toks = splitWhitespaceTopLevel(v);
+    let color = 'transparent';
+    for (const t of toks) {
+      const tl = t.toLowerCase();
+      if (tl === 'none') { color = 'transparent'; continue; }
+      if (parseColor(tl) || tl === 'currentcolor' || tl.startsWith('var(')) {
+        color = t;
+      }
+    }
+    out.push(['background-color', color]);
+    return out;
+  }
+
+  if (prop === 'font') {
+    // Parse [style] [weight] size[/line-height] family
+    let fStyle = 'normal';
+    let fWeight = 'normal';
+    let fLineHeight = 'normal';
+    let fSize = null;
+    let fFamily = null;
+    const toks = splitWhitespaceTopLevel(v);
+    let idx = 0;
+    while (idx < toks.length) {
+      const t = toks[idx].toLowerCase();
+      if (t === 'italic' || t === 'oblique') { fStyle = t; idx++; continue; }
+      if (t === 'normal' || t === 'small-caps') { idx++; continue; }
+      if (t === 'bold' || t === 'bolder' || t === 'lighter' || /^[1-9]00$/.test(t)) { fWeight = t; idx++; continue; }
+      break;
+    }
+    if (idx < toks.length) {
+      const sizeTok = toks[idx++];
+      const slashIdx = sizeTok.indexOf('/');
+      if (slashIdx !== -1) {
+        fSize = sizeTok.slice(0, slashIdx);
+        fLineHeight = sizeTok.slice(slashIdx + 1);
+      } else {
+        fSize = sizeTok;
+        if (idx < toks.length && toks[idx] === '/') {
+          idx++;
+          if (idx < toks.length) fLineHeight = toks[idx++];
+        }
+      }
+      if (idx < toks.length) {
+        fFamily = toks.slice(idx).join(' ');
+      }
+    }
+    if (fSize && fFamily) {
+      out.push(
+        ['font-style', fStyle],
+        ['font-weight', fWeight],
+        ['font-size', fSize],
+        ['line-height', fLineHeight],
+        ['font-family', fFamily]
+      );
+    }
+    return out;
+  }
+
+  if (prop === 'flex') {
+    const toks = splitWhitespaceTopLevel(v);
+    if (toks.length === 1) {
+      const t = toks[0].toLowerCase();
+      if (t === 'none') {
+        out.push(['flex-grow', '0'], ['flex-shrink', '0'], ['flex-basis', 'auto']);
+      } else if (t === 'auto') {
+        out.push(['flex-grow', '1'], ['flex-shrink', '1'], ['flex-basis', 'auto']);
+      } else if (t === 'initial') {
+        out.push(['flex-grow', '0'], ['flex-shrink', '1'], ['flex-basis', 'auto']);
+      } else if (/^\d*\.?\d+$/.test(t)) {
+        out.push(['flex-grow', t], ['flex-shrink', '1'], ['flex-basis', '0%']);
+      } else {
+        out.push(['flex-grow', '1'], ['flex-shrink', '1'], ['flex-basis', toks[0]]);
+      }
+    } else if (toks.length === 2) {
+      if (/^\d*\.?\d+$/.test(toks[1])) {
+        out.push(['flex-grow', toks[0]], ['flex-shrink', toks[1]], ['flex-basis', '0%']);
+      } else {
+        out.push(['flex-grow', toks[0]], ['flex-shrink', '1'], ['flex-basis', toks[1]]);
+      }
+    } else if (toks.length === 3) {
+      out.push(['flex-grow', toks[0]], ['flex-shrink', toks[1]], ['flex-basis', toks[2]]);
+    }
+    return out;
+  }
+
+  if (prop === 'gap') {
+    const toks = splitWhitespaceTopLevel(v);
+    if (toks.length === 1) out.push(['row-gap', toks[0]], ['column-gap', toks[0]]);
+    else if (toks.length === 2) out.push(['row-gap', toks[0]], ['column-gap', toks[1]]);
+    return out;
+  }
+
+  if (prop === 'overflow') {
+    const toks = splitWhitespaceTopLevel(v);
+    if (toks.length === 1) out.push(['overflow-x', toks[0]], ['overflow-y', toks[0]]);
+    else if (toks.length === 2) out.push(['overflow-x', toks[0]], ['overflow-y', toks[1]]);
+    return out;
+  }
+
+  if (prop === 'grid-column' || prop === 'grid-row') {
+    const parts = v.split('/').map((s) => s.trim());
+    if (parts.length === 1) {
+      out.push([`${prop}-start`, parts[0]], [`${prop}-end`, 'auto']);
+    } else if (parts.length === 2) {
+      out.push([`${prop}-start`, parts[0]], [`${prop}-end`, parts[1]]);
+    }
+    return out;
+  }
+
+  if (prop === 'list-style') {
+    const toks = splitWhitespaceTopLevel(v);
+    for (const t of toks) {
+      const tl = t.toLowerCase();
+      if (['none', 'disc', 'circle', 'square', 'decimal'].includes(tl)) {
+        out.push(['list-style-type', tl]);
+      }
+    }
+    return out;
+  }
+
+  return null;
+}
+
+function parseDeclarations(blockText) {
+  const decls = [];
+  const items = splitTopLevel(blockText, ';');
+  for (const item of items) {
+    const trimmed = item.trim();
+    if (!trimmed) continue;
+    const colon = trimmed.indexOf(':');
+    if (colon === -1) continue;
+    const rawProp = trimmed.slice(0, colon).trim();
+    let rawVal = trimmed.slice(colon + 1).trim();
+    if (!rawProp || !rawVal) continue;
+    const isCustom = rawProp.startsWith('--');
+    const prop = isCustom ? rawProp : rawProp.toLowerCase();
+    let important = false;
+    if (/\s*!important$/i.test(rawVal)) {
+      important = true;
+      rawVal = rawVal.replace(/\s*!important$/i, '').trim();
+    }
+    if (isCustom) {
+      decls.push({ prop, value: rawVal, important });
+      continue;
+    }
+    // If value contains var(), keep shorthand expansion only if safe or expand after?
+    // Simple approach: if shorthand without var(), expand now; if single var(), keep or expand
+    const expanded = expandShorthand(prop, rawVal);
+    if (expanded !== null) {
+      for (const [ep, ev] of expanded) {
+        decls.push({ prop: ep, value: ev, important });
+      }
+    } else if (INITIAL_VALUES[prop] !== undefined) {
+      decls.push({ prop, value: rawVal, important });
+    }
+    // Unknown properties are dropped (M2)
+  }
+  return decls;
+}
+
+function parseSelectorPart(sel) {
+  // Parse a compound selector like "div#a.b.c[data-w='x']:nth-child(2n+1):not(.k)"
+  const simple = {
+    tag: null,
+    id: null,
+    classes: [],
+    attrs: [],
+    pseudos: [],
+    universal: false
+  };
+  let i = 0;
+  const n = sel.length;
+  while (i < n) {
+    const ch = sel[i];
+    if (ch === '*') {
+      simple.universal = true;
+      i++;
+    } else if (ch === '#') {
+      i++;
+      const start = i;
+      while (i < n && /[a-zA-Z0-9_-]/.test(sel[i])) i++;
+      simple.id = sel.slice(start, i);
+    } else if (ch === '.') {
+      i++;
+      const start = i;
+      while (i < n && /[a-zA-Z0-9_-]/.test(sel[i])) i++;
+      simple.classes.push(sel.slice(start, i));
+    } else if (ch === '[') {
+      const end = sel.indexOf(']', i + 1);
+      if (end === -1) return null;
+      const inner = sel.slice(i + 1, end).trim();
+      const m = inner.match(/^([a-zA-Z0-9_-]+)\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+)))?$/);
+      if (!m) return null;
+      simple.attrs.push({
+        name: m[1].toLowerCase(),
+        op: m[2] || null,
+        val: m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : (m[5] !== undefined ? m[5] : null))
+      });
+      i = end + 1;
+    } else if (ch === ':') {
+      i++;
+      if (sel[i] === ':') i++; // pseudo-element ignored in simple match
+      const start = i;
+      while (i < n && /[a-zA-Z0-9_-]/.test(sel[i])) i++;
+      const name = sel.slice(start, i).toLowerCase();
+      let arg = null;
+      if (sel[i] === '(') {
+        let depth = 1;
+        const aStart = ++i;
+        while (i < n && depth > 0) {
+          if (sel[i] === '(') depth++;
+          else if (sel[i] === ')') depth--;
+          if (depth > 0) i++;
+        }
+        arg = sel.slice(aStart, i).trim();
+        if (sel[i] === ')') i++;
+      }
+      simple.pseudos.push({ name, arg });
+    } else if (/[a-zA-Z0-9_-]/.test(ch)) {
+      const start = i;
+      while (i < n && /[a-zA-Z0-9_-]/.test(sel[i])) i++;
+      simple.tag = sel.slice(start, i).toLowerCase();
+    } else {
+      return null;
+    }
+  }
+  return simple;
+}
+
+function parseComplexSelector(selStr) {
+  // Tokenize into compound selectors and combinators (' ', '>', '+', '~')
+  const s = selStr.trim();
+  if (!s) return null;
+  const parts = [];
+  let i = 0;
+  const n = s.length;
+  let cur = '';
+  let depth = 0;
+  let quote = null;
+  let pendingComb = null;
+
+  function flushCompound() {
+    if (!cur) return true;
+    const comp = parseSelectorPart(cur);
+    if (!comp) return false;
+    parts.push({ compound: comp, combinator: pendingComb });
+    cur = '';
+    pendingComb = null;
+    return true;
+  }
+
+  while (i < n) {
+    const ch = s[i];
+    if (quote) {
+      cur += ch;
+      if (ch === quote && s[i - 1] !== '\\') quote = null;
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; i++; continue; }
+    if (ch === '(' || ch === '[') { depth++; cur += ch; i++; continue; }
+    if (ch === ')' || ch === ']') { depth = Math.max(0, depth - 1); cur += ch; i++; continue; }
+    if (depth === 0 && (ch === '>' || ch === '+' || ch === '~')) {
+      if (!flushCompound()) return null;
+      pendingComb = ch;
+      i++;
+      while (i < n && /\s/.test(s[i])) i++;
+      continue;
+    }
+    if (depth === 0 && /\s/.test(ch)) {
+      if (!flushCompound()) return null;
+      while (i < n && /\s/.test(s[i])) i++;
+      if (i < n && (s[i] === '>' || s[i] === '+' || s[i] === '~')) {
+        pendingComb = s[i++];
+        while (i < n && /\s/.test(s[i])) i++;
+      } else if (i < n) {
+        pendingComb = ' ';
+      }
+      continue;
+    }
+    cur += ch;
+    i++;
+  }
+  if (!flushCompound()) return null;
+  if (parts.length === 0) return null;
+  return parts;
+}
+
+function computeSpecificity(parts) {
+  let a = 0, b = 0, c = 0;
+  function addCompound(comp) {
+    if (comp.id) a++;
+    b += comp.classes.length + comp.attrs.length;
+    for (const p of comp.pseudos) {
+      if (p.name === 'not' && p.arg) {
+        const inner = parseSelectorPart(p.arg);
+        if (inner) addCompound(inner);
+      } else {
+        b++;
+      }
+    }
+    if (comp.tag) c++;
+  }
+  for (const part of parts) addCompound(part.compound);
+  return a * 10000 + b * 100 + c;
+}
+
+function parseCSS(cssText, origin) {
+  const clean = stripCSSComments(cssText);
+  const rules = [];
+  let pos = 0;
+  const n = clean.length;
+  let order = 0;
+
+  while (pos < n) {
+    while (pos < n && /\s/.test(clean[pos])) pos++;
+    if (pos >= n) break;
+
+    // Skip @-rules (e.g. @media, @keyframes, @charset) cleanly
+    if (clean[pos] === '@') {
+      const semi = clean.indexOf(';', pos);
+      const brace = clean.indexOf('{', pos);
+      if (semi !== -1 && (brace === -1 || semi < brace)) {
+        pos = semi + 1;
+      } else if (brace !== -1) {
+        let depth = 1;
+        let i = brace + 1;
+        while (i < n && depth > 0) {
+          if (clean[i] === '{') depth++;
+          else if (clean[i] === '}') depth--;
+          i++;
+        }
+        pos = i;
+      } else {
+        break;
+      }
+      continue;
+    }
+
+    const brace = clean.indexOf('{', pos);
+    if (brace === -1) break;
+    const selListStr = clean.slice(pos, brace).trim();
+    let depth = 1;
+    let i = brace + 1;
+    while (i < n && depth > 0) {
+      if (clean[i] === '{') depth++;
+      else if (clean[i] === '}') depth--;
+      i++;
+    }
+    const bodyStr = clean.slice(brace + 1, i - 1);
+    pos = i;
+
+    const decls = parseDeclarations(bodyStr);
+    if (decls.length === 0) continue;
+
+    const selectors = splitTopLevel(selListStr, ',');
+    for (const selStr of selectors) {
+      const parsed = parseComplexSelector(selStr);
+      if (!parsed) continue;
+      rules.push({
+        selector: parsed,
+        specificity: computeSpecificity(parsed),
+        origin, // 0 = UA, 1 = author
+        order: order++,
+        decls
+      });
+    }
+  }
+  return rules;
+}
+
+// ============================================================================
+// STAGE 3: CASCADE & COMPUTED STYLE (M3, M4, M5, M7, M8)
+// ============================================================================
+
+const UA_CSS = `
+  html, body, div, p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, hr,
+  section, article, header, footer, nav, main, aside, figure, figcaption,
+  dl, dd, dt, form, fieldset, address { display: block; }
+  head, style, script, title, meta, link { display: none; }
+  li { display: list-item; }
+  table { display: table; border-spacing: 2px; border-collapse: separate; box-sizing: border-box; }
+  thead { display: table-header-group; }
+  tbody { display: table-row-group; }
+  tfoot { display: table-footer-group; }
+  tr { display: table-row; }
+  td, th { display: table-cell; padding: 1px; vertical-align: middle; }
+  th { font-weight: bold; text-align: center; }
+  body { margin: 8px; }
+  p { margin: 1em 0; }
+  h1 { font-size: 2em; margin: 0.67em 0; font-weight: bold; }
+  h2 { font-size: 1.5em; margin: 0.83em 0; font-weight: bold; }
+  h3 { font-size: 1.17em; margin: 1em 0; font-weight: bold; }
+  h4 { margin: 1.33em 0; font-weight: bold; }
+  h5 { font-size: 0.83em; margin: 1.67em 0; font-weight: bold; }
+  h6 { font-size: 0.67em; margin: 2.33em 0; font-weight: bold; }
+  ul, ol { margin: 1em 0; padding-left: 40px; }
+  ul { list-style-type: disc; }
+  ol { list-style-type: decimal; }
+  blockquote { margin: 1em 40px; }
+  pre { margin: 1em 0; font-family: monospace; white-space: pre; }
+  hr { margin: 0.5em auto; border: 1px inset gray; color: gray; overflow: hidden; box-sizing: border-box; }
+  b, strong { font-weight: bolder; }
+  i, em { font-style: italic; }
+`;
+
+const UA_RULES = parseCSS(UA_CSS, 0);
+
+function parseNth(expr) {
+  const s = expr.replace(/\s+/g, '').toLowerCase();
+  if (s === 'odd') return [2, 1];
+  if (s === 'even') return [2, 0];
+  if (/^[+-]?\d+$/.test(s)) return [0, parseInt(s, 10)];
+  const m = s.match(/^([+-]?\d*)n([+-]\d+)?$/);
+  if (!m) return null;
+  let a = 1;
+  if (m[1] === '-') a = -1;
+  else if (m[1] === '+' || m[1] === '') a = 1;
+  else a = parseInt(m[1], 10);
+  const b = m[2] ? parseInt(m[2], 10) : 0;
+  return [a, b];
+}
+
+function getElementSiblings(el) {
+  if (!el.parent) return [el];
+  return el.parent.children.filter((c) => c.type === 'element');
+}
+
+function matchCompound(el, comp) {
+  if (!el || el.type !== 'element') return false;
+  if (comp.tag && el.tag !== comp.tag) return false;
+  if (comp.id && el.id !== comp.id) return false;
+  for (const cls of comp.classes) {
+    if (!el.classes.includes(cls)) return false;
+  }
+  for (const attr of comp.attrs) {
+    if (!(attr.name in el.attrs)) return false;
+    if (attr.op) {
+      const actual = el.attrs[attr.name];
+      if (attr.op === '=' && actual !== attr.val) return false;
+      if (attr.op === '~=' && !actual.split(/\s+/).includes(attr.val)) return false;
+      if (attr.op === '^=' && (!attr.val || !actual.startsWith(attr.val))) return false;
+      if (attr.op === '$=' && (!attr.val || !actual.endsWith(attr.val))) return false;
+      if (attr.op === '*=' && (!attr.val || !actual.includes(attr.val))) return false;
+      if (attr.op === '|=' && actual !== attr.val && !actual.startsWith(attr.val + '-')) return false;
+    }
+  }
+  for (const p of comp.pseudos) {
+    if (p.name === 'root') {
+      if (!el.parent || el.parent.type !== 'document') return false;
+    } else if (p.name === 'first-child') {
+      const sibs = getElementSiblings(el);
+      if (sibs[0] !== el) return false;
+    } else if (p.name === 'last-child') {
+      const sibs = getElementSiblings(el);
+      if (sibs[sibs.length - 1] !== el) return false;
+    } else if (p.name === 'nth-child') {
+      const ab = parseNth(p.arg || '');
+      if (!ab) return false;
+      const sibs = getElementSiblings(el);
+      const idx = sibs.indexOf(el) + 1;
+      const [a, b] = ab;
+      if (a === 0) {
+        if (idx !== b) return false;
+      } else {
+        const diff = idx - b;
+        if (diff % a !== 0 || diff / a < 0) return false;
+      }
+    } else if (p.name === 'not') {
+      const inner = parseSelectorPart(p.arg || '');
+      if (!inner || matchCompound(el, inner)) return false;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+function matchSelector(el, parts) {
+  function matchAt(node, idx) {
+    if (!matchCompound(node, parts[idx].compound)) return false;
+    if (idx === 0) return true;
+    const comb = parts[idx].combinator;
+    if (comb === '>') {
+      return node.parent && node.parent.type === 'element' && matchAt(node.parent, idx - 1);
+    }
+    if (comb === ' ') {
+      let p = node.parent;
+      while (p && p.type === 'element') {
+        if (matchAt(p, idx - 1)) return true;
+        p = p.parent;
+      }
+      return false;
+    }
+    if (comb === '+' || comb === '~') {
+      const sibs = getElementSiblings(node);
+      const pos = sibs.indexOf(node);
+      if (comb === '+') {
+        return pos > 0 && matchAt(sibs[pos - 1], idx - 1);
+      }
+      for (let k = pos - 1; k >= 0; k--) {
+        if (matchAt(sibs[k], idx - 1)) return true;
+      }
+      return false;
+    }
+    return false;
+  }
+  return matchAt(el, parts.length - 1);
+}
+
+function substituteVars(val, customProps, seen) {
+  if (!val || val.indexOf('var(') === -1) return { ok: true, value: val };
+  let out = '';
+  let i = 0;
+  const n = val.length;
+  while (i < n) {
+    const idx = val.indexOf('var(', i);
+    if (idx === -1) { out += val.slice(i); break; }
+    out += val.slice(i, idx);
+    let depth = 1;
+    let j = idx + 4;
+    while (j < n && depth > 0) {
+      if (val[j] === '(') depth++;
+      else if (val[j] === ')') depth--;
+      j++;
+    }
+    const inner = val.slice(idx + 4, j - 1);
+    const comma = splitTopLevel(inner, ',');
+    const varName = comma[0].trim();
+    const fallback = comma.length > 1 ? comma.slice(1).join(',').trim() : null;
+    if (seen.has(varName)) return { ok: false, value: null };
+    if (customProps[varName] !== undefined) {
+      const nextSeen = new Set(seen);
+      nextSeen.add(varName);
+      const sub = substituteVars(customProps[varName], customProps, nextSeen);
+      if (!sub.ok) return { ok: false, value: null };
+      out += sub.value;
+    } else if (fallback !== null) {
+      const sub = substituteVars(fallback, customProps, seen);
+      if (!sub.ok) return { ok: false, value: null };
+      out += sub.value;
+    } else {
+      return { ok: false, value: null };
+    }
+    i = j;
+  }
+  return { ok: true, value: out.trim() };
+}
+
+// Calc expression parser returning { px, pct } or null
+function evalCalc(exprStr, ctx) {
+  // ctx: { em, rem, vw, vh, pctBasis }
+  let s = exprStr.trim();
+  if (s.toLowerCase().startsWith('calc(') && s.endsWith(')')) {
+    s = s.slice(5, -1).trim();
+  }
+  let pos = 0;
+  const n = s.length;
+
+  function skipWs() { while (pos < n && /\s/.test(s[pos])) pos++; }
+
+  function parseExpr() {
+    let left = parseTerm();
+    if (!left) return null;
+    while (true) {
+      skipWs();
+      if (pos >= n) break;
+      const op = s[pos];
+      if (op !== '+' && op !== '-') break;
+      pos++;
+      const right = parseTerm();
+      if (!right) return null;
+      if (op === '+') left = { px: left.px + right.px, pct: left.pct + right.pct };
+      else left = { px: left.px - right.px, pct: left.pct - right.pct };
+    }
+    return left;
+  }
+
+  function parseTerm() {
+    let left = parseFactor();
+    if (!left) return null;
+    while (true) {
+      skipWs();
+      if (pos >= n) break;
+      const op = s[pos];
+      if (op !== '*' && op !== '/') break;
+      pos++;
+      const right = parseFactor();
+      if (!right) return null;
+      if (op === '*') {
+        if (left.isNum) left = { px: right.px * left.num, pct: right.pct * left.num };
+        else if (right.isNum) left = { px: left.px * right.num, pct: left.pct * right.num };
+        else return null;
+      } else {
+        if (!right.isNum || right.num === 0) return null;
+        left = { px: left.px / right.num, pct: left.pct / right.num };
+      }
+    }
+    return left;
+  }
+
+  function parseFactor() {
+    skipWs();
+    if (pos >= n) return null;
+    if (s[pos] === '(') {
+      pos++;
+      const v = parseExpr();
+      skipWs();
+      if (s[pos] !== ')') return null;
+      pos++;
+      return v;
+    }
+    if (s.slice(pos, pos + 5).toLowerCase() === 'calc(') {
+      pos += 4;
+      return parseFactor();
+    }
+    const m = s.slice(pos).match(/^([+-]?(?:\d+\.?\d*|\.\d+))(px|em|rem|%|vw|vh|pt|cm|mm|in|pc)?/i);
+    if (!m) return null;
+    pos += m[0].length;
+    const num = parseFloat(m[1]);
+    const unit = (m[2] || '').toLowerCase();
+    if (!unit) return { px: num, pct: 0, isNum: true, num };
+    if (unit === 'px') return { px: num, pct: 0 };
+    if (unit === 'em') return { px: num * ctx.em, pct: 0 };
+    if (unit === 'rem') return { px: num * ctx.rem, pct: 0 };
+    if (unit === 'vw') return { px: num * ctx.vw / 100, pct: 0 };
+    if (unit === 'vh') return { px: num * ctx.vh / 100, pct: 0 };
+    if (unit === 'pt') return { px: num * 4 / 3, pct: 0 };
+    if (unit === 'in') return { px: num * 96, pct: 0 };
+    if (unit === 'cm') return { px: num * 96 / 2.54, pct: 0 };
+    if (unit === 'mm') return { px: num * 96 / 25.4, pct: 0 };
+    if (unit === 'pc') return { px: num * 16, pct: 0 };
+    if (unit === '%') return { px: 0, pct: num / 100 };
+    return null;
+  }
+
+  const res = parseExpr();
+  skipWs();
+  if (!res || pos < n) return null;
+  return res;
+}
+
+function parseLengthValue(raw, ctx, allowAuto = true, allowNone = false) {
+  if (raw === null || raw === undefined) return { type: 'invalid' };
+  const s = String(raw).trim().toLowerCase();
+  if (allowAuto && s === 'auto') return { type: 'auto' };
+  if (allowNone && s === 'none') return { type: 'none' };
+  if (s === '0') return { type: 'px', value: 0 };
+  if (s.startsWith('calc(')) {
+    const c = evalCalc(s, ctx);
+    if (!c) return { type: 'invalid' };
+    if (c.pct === 0) return { type: 'px', value: c.px };
+    return { type: 'calc', px: c.px, pct: c.pct };
+  }
+  const m = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(px|em|rem|%|vw|vh|pt|cm|mm|in|pc)$/);
+  if (!m) return { type: 'invalid' };
+  const num = parseFloat(m[1]);
+  const unit = m[2];
+  if (unit === 'px') return { type: 'px', value: num };
+  if (unit === 'em') return { type: 'px', value: num * ctx.em };
+  if (unit === 'rem') return { type: 'px', value: num * ctx.rem };
+  if (unit === 'vw') return { type: 'px', value: num * ctx.vw / 100 };
+  if (unit === 'vh') return { type: 'px', value: num * ctx.vh / 100 };
+  if (unit === 'pt') return { type: 'px', value: num * 4 / 3 };
+  if (unit === 'in') return { type: 'px', value: num * 96 };
+  if (unit === 'cm') return { type: 'px', value: num * 96 / 2.54 };
+  if (unit === 'mm') return { type: 'px', value: num * 96 / 25.4 };
+  if (unit === 'pc') return { type: 'px', value: num * 16 };
+  if (unit === '%') return { type: 'pct', value: num / 100 };
+  return { type: 'invalid' };
+}
+
+function resolveLength(parsed, basis, useLayoutUnit = false) {
+  if (!parsed || parsed.type === 'auto' || parsed.type === 'none' || parsed.type === 'invalid') return null;
+  let v = 0;
+  if (parsed.type === 'px') v = parsed.value;
+  else if (parsed.type === 'pct') {
+    if (basis === null || basis === undefined) return null;
+    v = parsed.value * basis;
+  } else if (parsed.type === 'calc') {
+    if (basis === null || basis === undefined) return null;
+    v = parsed.px + parsed.pct * basis;
+  }
+  return (useLayoutUnit && (parsed.type === 'pct' || parsed.type === 'calc')) ? toLayoutUnit(v) : v;
+}
+
+function resolveFontWeight(raw, parentWeight) {
+  const s = String(raw || 'normal').trim().toLowerCase();
+  if (s === 'normal') return 400;
+  if (s === 'bold') return 700;
+  if (s === 'bolder') {
+    if (parentWeight < 350) return 400;
+    if (parentWeight < 550) return 700;
+    return 900;
+  }
+  if (s === 'lighter') {
+    if (parentWeight < 550) return 100;
+    if (parentWeight < 750) return 400;
+    return 700;
+  }
+  const n = parseInt(s, 10);
+  if (Number.isFinite(n) && n >= 1 && n <= 1000) return n;
+  return 400;
+}
+
+function blockifyDisplay(disp) {
+  if (disp === 'inline' || disp === 'inline-block') return 'block';
+  if (disp === 'inline-flex') return 'flex';
+  if (disp === 'inline-grid') return 'grid';
+  if (disp === 'inline-table') return 'table';
+  if (disp === 'table-row' || disp === 'table-row-group' || disp === 'table-header-group' ||
+      disp === 'table-footer-group' || disp === 'table-cell') return 'block';
+  return disp;
+}
+
+function cascadeDocument(doc, authorRules, viewport) {
+  const allRules = UA_RULES.concat(authorRules);
+  let rootFontSize = 16;
+
+  function computeNode(el, parentStyle, isFlexOrGridChild) {
+    const customProps = parentStyle ? Object.assign({}, parentStyle._custom) : {};
+    const winners = {}; // prop -> { value, priority }
+
+    function consider(prop, value, important, origin, specificity, order) {
+      // Priority tuple: [important ? 1 : 0, origin, specificity, order]
+      const prio = (important ? 1e12 : 0) + origin * 1e10 + specificity * 1e4 + order;
+      if (prop.startsWith('--')) {
+        if (!winners[prop] || prio >= winners[prop].prio) {
+          winners[prop] = { value, prio };
+        }
+        return;
+      }
+      if (!winners[prop] || prio >= winners[prop].prio) {
+        winners[prop] = { value, prio };
+      }
+    }
+
+    for (let r = 0; r < allRules.length; r++) {
+      const rule = allRules[r];
+      if (!matchSelector(el, rule.selector)) continue;
+      for (const d of rule.decls) {
+        consider(d.prop, d.value, d.important, rule.origin, rule.specificity, rule.order);
+      }
+    }
+
+    // Inline style attribute (author origin, specificity above any selector)
+    if (el.attrs && el.attrs.style) {
+      const inlineDecls = parseDeclarations(el.attrs.style);
+      let io = 0;
+      for (const d of inlineDecls) {
+        consider(d.prop, d.value, d.important, 1, 999999, 9000 + io++);
+      }
+    }
+
+    // First resolve custom properties
+    for (const prop of Object.keys(winners)) {
+      if (prop.startsWith('--')) {
+        customProps[prop] = winners[prop].value;
+      }
+    }
+    // Resolve var() inside custom properties
+    for (const prop of Object.keys(customProps)) {
+      if (customProps[prop].includes('var(')) {
+        const sub = substituteVars(customProps[prop], customProps, new Set([prop]));
+        if (sub.ok) customProps[prop] = sub.value;
+        else delete customProps[prop];
+      }
+    }
+
+    const rawStyle = {};
+    function getSpecified(prop) {
+      const w = winners[prop];
+      if (w) {
+        const sub = substituteVars(w.value, customProps, new Set());
+        if (sub.ok) {
+          const val = sub.value.trim();
+          const low = val.toLowerCase();
+          if (low === 'inherit') return parentStyle ? parentStyle._raw[prop] : INITIAL_VALUES[prop];
+          if (low === 'initial') return INITIAL_VALUES[prop];
+          if (low === 'unset') {
+            return INHERITED_PROPS.has(prop) && parentStyle
+              ? parentStyle._raw[prop]
+              : INITIAL_VALUES[prop];
+          }
+          return val;
+        }
+        // Invalid at computed-value time (M5) -> inherited or initial
+      }
+      if (INHERITED_PROPS.has(prop) && parentStyle) {
+        return parentStyle._raw[prop];
+      }
+      return INITIAL_VALUES[prop];
+    }
+
+    // Resolve font-size first (M5: em/percent relative to parent's font-size)
+    const parentFontSize = parentStyle ? parentStyle._fontSize : 16;
+    const rawFs = getSpecified('font-size');
+    const fsCtx = { em: parentFontSize, rem: rootFontSize, vw: viewport.width, vh: viewport.height };
+    let fontSize = parentFontSize;
+    const fsParsed = parseLengthValue(rawFs, fsCtx, false, false);
+    if (fsParsed.type === 'px') fontSize = fsParsed.value;
+    else if (fsParsed.type === 'pct') fontSize = fsParsed.value * parentFontSize;
+    else if (fsParsed.type === 'calc') fontSize = fsParsed.px + fsParsed.pct * parentFontSize;
+    if (el.tag === 'html') rootFontSize = fontSize;
+
+    const ctx = { em: fontSize, rem: rootFontSize, vw: viewport.width, vh: viewport.height };
+
+    for (const prop of Object.keys(INITIAL_VALUES)) {
+      rawStyle[prop] = getSpecified(prop);
+    }
+    rawStyle['font-size'] = `${fontSize}px`;
+
+    // Color
+    const parentColor = parentStyle ? parentStyle._color : [0, 0, 0, 1];
+    let color = parseColor(rawStyle.color);
+    if (!color) color = rawStyle.color.toLowerCase() === 'currentcolor' ? parentColor.slice() : parentColor.slice();
+
+    // Background color
+    let bgColor = rawStyle['background-color'].toLowerCase() === 'currentcolor'
+      ? color.slice()
+      : (parseColor(rawStyle['background-color']) || [0, 0, 0, 0]);
+
+    // Font weight, style, family
+    const parentWeight = parentStyle ? parentStyle._fontWeight : 400;
+    const fontWeight = resolveFontWeight(rawStyle['font-weight'], parentWeight);
+    const fontStyle = rawStyle['font-style'].toLowerCase();
+    const fontFamily = rawStyle['font-family'];
+
+    // Line-height
+    let lineHeightSpec = { type: 'normal' };
+    const rawLh = rawStyle['line-height'].trim().toLowerCase();
+    if (rawLh === 'normal') {
+      lineHeightSpec = { type: 'normal' };
+    } else if (/^\d*\.?\d+$/.test(rawLh)) {
+      lineHeightSpec = { type: 'number', value: parseFloat(rawLh) };
+    } else {
+      const lp = parseLengthValue(rawLh, ctx, false, false);
+      if (lp.type === 'px') lineHeightSpec = { type: 'px', value: lp.value };
+      else if (lp.type === 'pct') lineHeightSpec = { type: 'px', value: lp.value * fontSize };
+      else if (lp.type === 'calc') lineHeightSpec = { type: 'px', value: lp.px + lp.pct * fontSize };
+    }
+
+    // Letter & word spacing
+    let letterSpacing = 0;
+    if (rawStyle['letter-spacing'].toLowerCase() !== 'normal') {
+      const ls = parseLengthValue(rawStyle['letter-spacing'], ctx, false, false);
+      if (ls.type === 'px') letterSpacing = ls.value;
+    }
+    let wordSpacing = 0;
+    if (rawStyle['word-spacing'].toLowerCase() !== 'normal') {
+      const ws = parseLengthValue(rawStyle['word-spacing'], ctx, false, false);
+      if (ws.type === 'px') wordSpacing = ws.value;
+    }
+
+    // Display, position, float (M8 blockification)
+    let display = rawStyle.display.toLowerCase();
+    const position = rawStyle.position.toLowerCase();
+    let floatVal = rawStyle.float.toLowerCase();
+    if (position === 'absolute' || position === 'fixed') {
+      floatVal = 'none';
+      if (display !== 'none') display = blockifyDisplay(display);
+    } else if (floatVal === 'left' || floatVal === 'right') {
+      if (display !== 'none') display = blockifyDisplay(display);
+    } else if (isFlexOrGridChild && display !== 'none') {
+      display = blockifyDisplay(display);
+    }
+
+    // Borders (M8: border-*-width is 0px when style is none/hidden)
+    const sides = ['top', 'right', 'bottom', 'left'];
+    const borderWidth = {};
+    const borderStyle = {};
+    const borderColor = {};
+    for (const s of sides) {
+      const bs = rawStyle[`border-${s}-style`].toLowerCase();
+      borderStyle[s] = BORDER_STYLES.has(bs) ? bs : 'none';
+      if (borderStyle[s] === 'none' || borderStyle[s] === 'hidden') {
+        borderWidth[s] = 0;
+      } else {
+        const bwRaw = rawStyle[`border-${s}-width`].toLowerCase();
+        const mapped = BORDER_WIDTH_KEYWORDS[bwRaw] || bwRaw;
+        const p = parseLengthValue(mapped, ctx, false, false);
+        borderWidth[s] = p.type === 'px' ? Math.max(0, p.value) : 3;
+      }
+      const bcRaw = rawStyle[`border-${s}-color`].toLowerCase();
+      borderColor[s] = bcRaw === 'currentcolor' ? color.slice() : (parseColor(bcRaw) || color.slice());
+    }
+
+    // Border spacing
+    let borderSpacingX = 0, borderSpacingY = 0;
+    const bsToks = splitWhitespaceTopLevel(rawStyle['border-spacing']);
+    if (bsToks.length >= 1) {
+      const p1 = parseLengthValue(bsToks[0], ctx, false, false);
+      if (p1.type === 'px') { borderSpacingX = p1.value; borderSpacingY = p1.value; }
+    }
+    if (bsToks.length >= 2) {
+      const p2 = parseLengthValue(bsToks[1], ctx, false, false);
+      if (p2.type === 'px') borderSpacingY = p2.value;
+    }
+
+    // Store resolved numeric/parsed fields
+    const computed = {
+      _raw: rawStyle,
+      _custom: customProps,
+      _ctx: ctx,
+      _display: display,
+      _position: position,
+      _float: floatVal,
+      _clear: rawStyle.clear.toLowerCase(),
+      _boxSizing: rawStyle['box-sizing'].toLowerCase(),
+      _color: color,
+      _bgColor: bgColor,
+      _fontSize: fontSize,
+      _fontWeight: fontWeight,
+      _fontStyle: fontStyle,
+      _fontFamily: fontFamily,
+      _lineHeightSpec: lineHeightSpec,
+      _letterSpacing: letterSpacing,
+      _wordSpacing: wordSpacing,
+      _textAlign: rawStyle['text-align'].toLowerCase(),
+      _whiteSpace: rawStyle['white-space'].toLowerCase(),
+      _textIndent: parseLengthValue(rawStyle['text-indent'], ctx, false, false),
+      _verticalAlign: rawStyle['vertical-align'].toLowerCase(),
+      _visibility: rawStyle.visibility.toLowerCase(),
+      _overflowX: rawStyle['overflow-x'].toLowerCase(),
+      _overflowY: rawStyle['overflow-y'].toLowerCase(),
+      _width: parseLengthValue(rawStyle.width, ctx, true, false),
+      _height: parseLengthValue(rawStyle.height, ctx, true, false),
+      _minWidth: parseLengthValue(rawStyle['min-width'], ctx, true, false),
+      _maxWidth: parseLengthValue(rawStyle['max-width'], ctx, false, true),
+      _minHeight: parseLengthValue(rawStyle['min-height'], ctx, true, false),
+      _maxHeight: parseLengthValue(rawStyle['max-height'], ctx, false, true),
+      _margin: {
+        top: parseLengthValue(rawStyle['margin-top'], ctx, true, false),
+        right: parseLengthValue(rawStyle['margin-right'], ctx, true, false),
+        bottom: parseLengthValue(rawStyle['margin-bottom'], ctx, true, false),
+        left: parseLengthValue(rawStyle['margin-left'], ctx, true, false)
+      },
+      _padding: {
+        top: parseLengthValue(rawStyle['padding-top'], ctx, false, false),
+        right: parseLengthValue(rawStyle['padding-right'], ctx, false, false),
+        bottom: parseLengthValue(rawStyle['padding-bottom'], ctx, false, false),
+        left: parseLengthValue(rawStyle['padding-left'], ctx, false, false)
+      },
+      _borderWidth: borderWidth,
+      _borderStyle: borderStyle,
+      _borderColor: borderColor,
+      _top: parseLengthValue(rawStyle.top, ctx, true, false),
+      _right: parseLengthValue(rawStyle.right, ctx, true, false),
+      _bottom: parseLengthValue(rawStyle.bottom, ctx, true, false),
+      _left: parseLengthValue(rawStyle.left, ctx, true, false),
+      _zIndex: rawStyle['z-index'].toLowerCase() === 'auto' ? 'auto' : (parseInt(rawStyle['z-index'], 10) || 0),
+      _flexDirection: rawStyle['flex-direction'].toLowerCase(),
+      _flexWrap: rawStyle['flex-wrap'].toLowerCase(),
+      _justifyContent: rawStyle['justify-content'].toLowerCase(),
+      _alignItems: rawStyle['align-items'].toLowerCase(),
+      _alignSelf: rawStyle['align-self'].toLowerCase(),
+      _flexGrow: Math.max(0, parseFloat(rawStyle['flex-grow']) || 0),
+      _flexShrink: Number.isFinite(parseFloat(rawStyle['flex-shrink'])) ? Math.max(0, parseFloat(rawStyle['flex-shrink'])) : 1,
+      _flexBasis: parseLengthValue(rawStyle['flex-basis'], ctx, true, false),
+      _rowGap: rawStyle['row-gap'].toLowerCase() === 'normal' ? { type: 'px', value: 0 } : parseLengthValue(rawStyle['row-gap'], ctx, false, false),
+      _columnGap: rawStyle['column-gap'].toLowerCase() === 'normal' ? { type: 'px', value: 0 } : parseLengthValue(rawStyle['column-gap'], ctx, false, false),
+      _gridTemplateColumns: rawStyle['grid-template-columns'],
+      _gridTemplateRows: rawStyle['grid-template-rows'],
+      _gridAutoRows: rawStyle['grid-auto-rows'],
+      _gridAutoColumns: rawStyle['grid-auto-columns'],
+      _gridColStart: rawStyle['grid-column-start'],
+      _gridColEnd: rawStyle['grid-column-end'],
+      _gridRowStart: rawStyle['grid-row-start'],
+      _gridRowEnd: rawStyle['grid-row-end'],
+      _tableLayout: rawStyle['table-layout'].toLowerCase(),
+      _borderCollapse: rawStyle['border-collapse'].toLowerCase(),
+      _borderSpacingX: borderSpacingX,
+      _borderSpacingY: borderSpacingY,
+      _listStyleType: rawStyle['list-style-type'].toLowerCase(),
+      // Populated during layout for getComputedStyle (M8)
+      _usedMargin: { top: 0, right: 0, bottom: 0, left: 0 },
+      _usedPadding: { top: 0, right: 0, bottom: 0, left: 0 }
+    };
+
+    // Keep computed values in _raw for inheritance
+    rawStyle['color'] = formatColor(color);
+    rawStyle['font-weight'] = String(fontWeight);
+    if (lineHeightSpec.type === 'px') rawStyle['line-height'] = `${lineHeightSpec.value}px`;
+    else if (lineHeightSpec.type === 'number') rawStyle['line-height'] = String(lineHeightSpec.value);
+    else rawStyle['line-height'] = 'normal';
+
+    el.style = computed;
+    const childIsFlexOrGrid = display === 'flex' || display === 'inline-flex' || display === 'grid' || display === 'inline-grid';
+    for (const ch of el.children) {
+      if (ch.type === 'element') {
+        computeNode(ch, computed, childIsFlexOrGrid);
+      }
+    }
+  }
+
+  for (const ch of doc.children) {
+    if (ch.type === 'element') computeNode(ch, null, false);
+  }
+}
+
+function getComputedLineHeightPx(style) {
+  const spec = style._lineHeightSpec;
+  if (!spec || spec.type === 'normal') return getFontMetrics(style).normalLineHeight;
+  if (spec.type === 'number') return spec.value * style._fontSize;
+  return spec.value;
+}
+
+function formatPx(v) {
+  if (!Number.isFinite(v)) return '0px';
+  // Match Chromium formatting (avoid -0px, clean decimals)
+  const clean = Math.abs(v) < 1e-6 ? 0 : Number(v.toFixed(4));
+  return `${clean}px`;
+}
+
+function serializeComputedProp(el, prop) {
+  const st = el.style;
+  if (!st) return '';
+  switch (prop) {
+    case 'display': return st._display;
+    case 'position': return st._position;
+    case 'float': return st._float;
+    case 'color': return formatColor(st._color);
+    case 'background-color': return formatColor(st._bgColor);
+    case 'font-size': return formatPx(st._fontSize);
+    case 'font-weight': return String(st._fontWeight);
+    case 'text-align': return st._textAlign;
+    case 'margin-top': return formatPx(st._usedMargin.top);
+    case 'margin-left': return formatPx(st._usedMargin.left);
+    case 'padding-top': return formatPx(st._usedPadding.top);
+    case 'padding-left': return formatPx(st._usedPadding.left);
+    case 'border-top-width': return formatPx(st._borderWidth.top);
+    case 'white-space': return st._whiteSpace;
+    default: return st._raw[prop] || '';
+  }
+}
+
+// ============================================================================
+// STAGE 4: LAYOUT ENGINE (M9 - M28)
+// ============================================================================
+
+function isBlockLevelDisplay(d) {
+  return d === 'block' || d === 'list-item' || d === 'flex' || d === 'grid' ||
+    d === 'table' || d === 'table-row-group' || d === 'table-header-group' ||
+    d === 'table-footer-group' || d === 'table-row' || d === 'table-cell';
+}
+
+function establishesBFC(style, isRoot) {
+  if (isRoot) return true;
+  if (style._float !== 'none') return true;
+  if (style._position === 'absolute' || style._position === 'fixed') return true;
+  if (style._display === 'inline-block' || style._display === 'table-cell' ||
+      style._display === 'table' || style._display === 'flex' || style._display === 'grid') return true;
+  if (style._overflowX !== 'visible' || style._overflowY !== 'visible') return true;
+  return false;
+}
+
+function collapseMargins(margins) {
+  let maxPos = 0;
+  let minNeg = 0;
+  for (const m of margins) {
+    if (m > maxPos) maxPos = m;
+    if (m < minNeg) minNeg = m;
+  }
+  return maxPos + minNeg;
+}
+
+function createBox(node, style, kind) {
+  return {
+    node,
+    style,
+    kind, // 'block' | 'inline' | 'inline-block' | 'flex' | 'grid' | 'table' | 'table-row' | 'table-cell' | 'anon-block' | 'text'
+    children: [],
+    lines: [],
+    fragments: [], // for inline boxes: [{x, y, w, h}]
+    // Geometry relative to viewport (border box is x, y, w, h)
+    x: 0, y: 0, w: 0, h: 0,
+    contentX: 0, contentY: 0, contentW: 0, contentH: 0,
+    padding: { top: 0, right: 0, bottom: 0, left: 0 },
+    border: { top: 0, right: 0, bottom: 0, left: 0 },
+    margin: { top: 0, right: 0, bottom: 0, left: 0 },
+    relOffsetX: 0, relOffsetY: 0,
+    listMarker: null,
+    isRoot: false,
+    parent: null
+  };
+}
+
+// Float context shared within a single BFC (M12, M13, M14, M15)
+class FloatContext {
+  constructor() {
+    this.floats = []; // { side: 'left'|'right', x, y, w, h, bottom }
+  }
+  // Returns { left, right } available horizontal range at [y, y + h) inside [cbLeft, cbRight]
+  availableSpace(y, h, cbLeft, cbRight) {
+    let left = cbLeft;
+    let right = cbRight;
+    const yEnd = y + Math.max(h, 0.001);
+    for (const f of this.floats) {
+      if (f.y < yEnd && f.bottom > y) {
+        if (f.side === 'left') {
+          if (f.x + f.w > left) left = f.x + f.w;
+        } else {
+          if (f.x < right) right = f.x;
+        }
+      }
+    }
+    return { left, right };
+  }
+  // Place a float of outer size (w, h) at or below minY within [cbLeft, cbRight]
+  placeFloat(side, w, h, minY, cbLeft, cbRight) {
+    let y = minY;
+    // CSS 2.1 §9.5.1 rule 5: float top may not be higher than any earlier float
+    for (const f of this.floats) {
+      if (f.y > y) y = f.y;
+    }
+    let guard = 0;
+    while (guard++ < 500) {
+      const space = this.availableSpace(y, h, cbLeft, cbRight);
+      const avail = space.right - space.left;
+      const hasConflict = space.left > cbLeft || space.right < cbRight;
+      if (avail >= w - 0.01 || !hasConflict) {
+        const fx = side === 'left' ? space.left : (space.right - w);
+        const entry = { side, x: fx, y, w, h, bottom: y + h };
+        this.floats.push(entry);
+        return entry;
+      }
+      // Move y down to the lowest bottom of conflicting floats that ends > y
+      let nextY = Infinity;
+      for (const f of this.floats) {
+        if (f.y < y + Math.max(h, 0.001) && f.bottom > y) {
+          if (f.bottom < nextY) nextY = f.bottom;
+        }
+      }
+      if (!Number.isFinite(nextY) || nextY <= y) break;
+      y = nextY;
+    }
+    const fx = side === 'left' ? cbLeft : (cbRight - w);
+    const entry = { side, x: fx, y, w, h, bottom: y + h };
+    this.floats.push(entry);
+    return entry;
+  }
+  clearY(clearVal, curY) {
+    let y = curY;
+    for (const f of this.floats) {
+      if (clearVal === 'both' || clearVal === f.side) {
+        if (f.bottom > y) y = f.bottom;
+      }
+    }
+    return y;
+  }
+  maxBottom() {
+    let b = 0;
+    for (const f of this.floats) {
+      if (f.bottom > b) b = f.bottom;
+    }
+    return b;
+  }
+}
+
+function layoutDocument(doc, viewport) {
+  const stats = { boxes: 0, lines: 0, stackingContexts: 1 };
+  const elementBoxes = new Map(); // element node -> box
+  const positionedQueue = []; // deferred abs/fixed boxes
+
+  function registerBox(box) {
+    stats.boxes++;
+    if (box.node && box.node.type === 'element' && !elementBoxes.has(box.node)) {
+      elementBoxes.set(box.node, box);
+    }
+    return box;
+  }
+
+  function resolveBoxPaddingAndBorder(box, cbWidth) {
+    const st = box.style;
+    for (const s of ['top', 'right', 'bottom', 'left']) {
+      // M9: all four paddings resolve % against containing block width
+      const p = resolveLength(st._padding[s], cbWidth, true) || 0;
+      box.padding[s] = Math.max(0, p);
+      st._usedPadding[s] = box.padding[s];
+      box.border[s] = st._borderWidth[s] || 0;
+    }
+  }
+
+  function resolveStaticMargins(box, cbWidth) {
+    const st = box.style;
+    for (const s of ['top', 'right', 'bottom', 'left']) {
+      if (st._margin[s].type === 'auto') {
+        box.margin[s] = 0;
+      } else {
+        box.margin[s] = resolveLength(st._margin[s], cbWidth, true) || 0;
+      }
+      st._usedMargin[s] = box.margin[s];
+    }
+  }
+
+  function applyWidthConstraints(contentW, style, cbWidth, padH, borderH) {
+    const isBorderBox = style._boxSizing === 'border-box';
+    const extra = isBorderBox ? (padH + borderH) : 0;
+    let minW = resolveLength(style._minWidth, cbWidth, true);
+    let maxW = resolveLength(style._maxWidth, cbWidth, true);
+    if (minW !== null) minW = Math.max(0, minW - extra);
+    if (maxW !== null) maxW = Math.max(0, maxW - extra);
+    if (maxW !== null && contentW > maxW) contentW = maxW;
+    if (minW !== null && contentW < minW) contentW = minW; // min wins over max (M9)
+    return Math.max(0, contentW);
+  }
+
+  function applyHeightConstraints(contentH, style, cbHeight, padV, borderV) {
+    const isBorderBox = style._boxSizing === 'border-box';
+    const extra = isBorderBox ? (padV + borderV) : 0;
+    let minH = resolveLength(style._minHeight, cbHeight, true);
+    let maxH = resolveLength(style._maxHeight, cbHeight, true);
+    if (minH !== null) minH = Math.max(0, minH - extra);
+    if (maxH !== null) maxH = Math.max(0, maxH - extra);
+    if (maxH !== null && contentH > maxH) contentH = maxH;
+    if (minH !== null && contentH < minH) contentH = minH; // min wins over max (M9)
+    return Math.max(0, contentH);
+  }
+
+  function computeSpecifiedContentWidth(style, cbWidth, padH, borderH) {
+    const raw = resolveLength(style._width, cbWidth, true);
+    if (raw === null) return null;
+    const cw = style._boxSizing === 'border-box' ? Math.max(0, raw - padH - borderH) : raw;
+    return applyWidthConstraints(cw, style, cbWidth, padH, borderH);
+  }
+
+  function computeSpecifiedContentHeight(style, cbHeight, padV, borderV) {
+    const raw = resolveLength(style._height, cbHeight, true);
+    if (raw === null) return null;
+    const ch = style._boxSizing === 'border-box' ? Math.max(0, raw - padV - borderV) : raw;
+    return applyHeightConstraints(ch, style, cbHeight, padV, borderV);
+  }
+
+  function shiftBoxSubtree(box, dx, dy) {
+    if (dx === 0 && dy === 0) return;
+    box.x += dx;
+    box.y += dy;
+    box.contentX += dx;
+    box.contentY += dy;
+    for (const f of box.fragments) {
+      f.x += dx;
+      f.y += dy;
+    }
+    for (const ln of box.lines) {
+      ln.x += dx;
+      ln.y += dy;
+      ln.baseline += dy;
+      for (const item of ln.items) {
+        item.x += dx;
+        item.y += dy;
+        if (item.top !== undefined) item.top += dy;
+      }
+    }
+    for (const ch of box.children) {
+      shiftBoxSubtree(ch, dx, dy);
+    }
+  }
+
+  // Measure intrinsic (min-content / max-content) width of an element
+  function measureIntrinsicWidth(el, cbWidth) {
+    const st = el.style;
+    if (!st || st._display === 'none') return { min: 0, max: 0 };
+    const padH = (resolveLength(st._padding.left, cbWidth, true) || 0) + (resolveLength(st._padding.right, cbWidth, true) || 0);
+    const borderH = (st._borderWidth.left || 0) + (st._borderWidth.right || 0);
+    const specW = computeSpecifiedContentWidth(st, cbWidth, padH, borderH);
+    if (specW !== null) {
+      const total = specW + padH + borderH;
+      return { min: total, max: total };
+    }
+    let minW = 0;
+    let maxW = 0;
+    let inlineLineMax = 0;
+
+    function walkInline(node, curStyle) {
+      if (node.type === 'text') {
+        const ws = curStyle._whiteSpace;
+        let txt = node.text;
+        if (ws === 'normal' || ws === 'nowrap') {
+          txt = txt.replace(/[\r\n\t ]+/g, ' ');
+        }
+        if (ws === 'pre') {
+          const lines = txt.split('\n');
+          for (const l of lines) {
+            const w = measureTextWidth(l, curStyle);
+            if (w > minW) minW = w;
+            if (w > maxW) maxW = w;
+          }
+          return;
+        }
+        const trimmed = txt.trim();
+        if (!trimmed) return;
+        const wAll = measureTextWidth(trimmed, curStyle);
+        inlineLineMax += wAll;
+        if (ws === 'nowrap') {
+          if (inlineLineMax > minW) minW = inlineLineMax;
+        } else {
+          for (const word of trimmed.split(' ')) {
+            const ww = measureTextWidth(word, curStyle);
+            if (ww > minW) minW = ww;
+          }
+        }
+        if (inlineLineMax > maxW) maxW = inlineLineMax;
+      } else if (node.type === 'element') {
+        const cst = node.style;
+        if (!cst || cst._display === 'none') return;
+        if (cst._position === 'absolute' || cst._position === 'fixed') return;
+        if (node.tag === 'br') {
+          inlineLineMax = 0;
+          return;
+        }
+        if (isBlockLevelDisplay(cst._display)) {
+          inlineLineMax = 0;
+          const m = measureIntrinsicWidth(node, cbWidth);
+          const mh = (resolveLength(cst._margin.left, cbWidth, true) || 0) + (resolveLength(cst._margin.right, cbWidth, true) || 0);
+          if (m.min + mh > minW) minW = m.min + mh;
+          if (m.max + mh > maxW) maxW = m.max + mh;
+        } else if (cst._display === 'inline-block') {
+          const m = measureIntrinsicWidth(node, cbWidth);
+          const mh = (resolveLength(cst._margin.left, cbWidth, true) || 0) + (resolveLength(cst._margin.right, cbWidth, true) || 0);
+          if (m.min + mh > minW) minW = m.min + mh;
+          inlineLineMax += m.max + mh;
+          if (inlineLineMax > maxW) maxW = inlineLineMax;
+        } else {
+          const ip = (resolveLength(cst._padding.left, cbWidth, true) || 0) + (resolveLength(cst._padding.right, cbWidth, true) || 0)
+            + (cst._borderWidth.left || 0) + (cst._borderWidth.right || 0);
+          inlineLineMax += ip;
+          for (const ch of node.children) walkInline(ch, cst);
+        }
+      }
+    }
+
+    for (const ch of el.children) walkInline(ch, st);
+    const minC = applyWidthConstraints(minW, st, cbWidth, padH, borderH);
+    const maxC = applyWidthConstraints(maxW, st, cbWidth, padH, borderH);
+    return { min: minC + padH + borderH, max: maxC + padH + borderH };
+  }
+
+  // ---- INLINE FORMATTING CONTEXT (M16 - M21) ----
+  function layoutInlineChildren(containerBox, inlineNodes, startX, startY, availW, cbHeight, floatCtx, posAncestor) {
+    const cStyle = containerBox.style;
+    const strutMetrics = getFontMetrics(cStyle);
+    const strutLH = getComputedLineHeightPx(cStyle);
+
+    // Flatten inline nodes into runs: text words/spaces, br, inline-block, inline-open/close
+    const tokens = [];
+    const inlineBoxes = new Map(); // element -> box
+
+    function ensureInlineBox(el) {
+      let b = inlineBoxes.get(el);
+      if (!b) {
+        b = registerBox(createBox(el, el.style, 'inline'));
+        b.parent = containerBox;
+        resolveBoxPaddingAndBorder(b, availW);
+        resolveStaticMargins(b, availW);
+        containerBox.children.push(b);
+        inlineBoxes.set(el, b);
+      }
+      return b;
+    }
+
+    let lastWasSpace = true; // strip leading spaces on first line
+    function collect(node, activeInlines) {
+      if (node.type === 'text') {
+        const curStyle = activeInlines.length > 0 ? activeInlines[activeInlines.length - 1].style : cStyle;
+        const ws = curStyle._whiteSpace;
+        const txt = node.text;
+        if (ws === 'pre') {
+          const parts = txt.split('\n');
+          for (let i = 0; i < parts.length; i++) {
+            if (parts[i].length > 0) {
+              tokens.push({ kind: 'text', text: parts[i], style: curStyle, inlines: activeInlines.slice(), noWrap: true });
+              lastWasSpace = false;
+            }
+            if (i < parts.length - 1) {
+              tokens.push({ kind: 'br', style: curStyle, inlines: activeInlines.slice() });
+              lastWasSpace = true;
+            }
+          }
+          return;
+        }
+        // normal / nowrap: collapse whitespace runs
+        const collapsed = txt.replace(/[\r\n\t ]+/g, ' ');
+        let idx = 0;
+        while (idx < collapsed.length) {
+          if (collapsed[idx] === ' ') {
+            if (!lastWasSpace) {
+              tokens.push({ kind: 'space', text: ' ', style: curStyle, inlines: activeInlines.slice(), noWrap: ws === 'nowrap' });
+              lastWasSpace = true;
+            }
+            idx++;
+          } else {
+            let end = collapsed.indexOf(' ', idx);
+            if (end === -1) end = collapsed.length;
+            const word = collapsed.slice(idx, end);
+            tokens.push({ kind: 'word', text: word, style: curStyle, inlines: activeInlines.slice(), noWrap: ws === 'nowrap' });
+            lastWasSpace = false;
+            idx = end;
+          }
+        }
+        return;
+      }
+
+      if (node.type === 'element') {
+        const st = node.style;
+        if (!st || st._display === 'none') return;
+        if (st._position === 'absolute' || st._position === 'fixed') {
+          positionedQueue.push({ el: node, posAncestor, staticX: startX, staticY: startY });
+          return;
+        }
+        if (st._float === 'left' || st._float === 'right') {
+          tokens.push({ kind: 'float', el: node });
+          return;
+        }
+        if (node.tag === 'br') {
+          tokens.push({ kind: 'br', style: activeInlines.length > 0 ? activeInlines[activeInlines.length - 1].style : cStyle, inlines: activeInlines.slice() });
+          lastWasSpace = true;
+          return;
+        }
+        if (st._display === 'inline-block') {
+          const ibBox = layoutElement(node, availW, cbHeight, null, posAncestor, true);
+          ibBox.parent = containerBox;
+          containerBox.children.push(ibBox);
+          tokens.push({ kind: 'inline-block', box: ibBox, style: st, inlines: activeInlines.slice() });
+          lastWasSpace = false;
+          return;
+        }
+        const ib = ensureInlineBox(node);
+        activeInlines.push(ib);
+        if (node.children.length === 0) {
+          // Empty inline element still can have width via padding/border
+          const extra = ib.padding.left + ib.padding.right + ib.border.left + ib.border.right;
+          if (extra > 0) {
+            tokens.push({ kind: 'empty-inline', box: ib, style: st, inlines: activeInlines.slice() });
+          }
+        } else {
+          for (const ch of node.children) collect(ch, activeInlines);
+        }
+        activeInlines.pop();
+      }
+    }
+
+    for (const n of inlineNodes) collect(n, []);
+
+    // Trim trailing collapsed space
+    while (tokens.length > 0 && tokens[tokens.length - 1].kind === 'space') {
+      tokens.pop();
+    }
+
+    if (tokens.length === 0) return startY;
+
+    let curY = startY;
+    let lineIndex = 0;
+    let ti = 0;
+
+    while (ti < tokens.length) {
+      // Process leading floats before line starts
+      while (ti < tokens.length && tokens[ti].kind === 'float') {
+        placeFloatBox(tokens[ti].el, containerBox, startX, curY, availW, cbHeight, floatCtx, posAncestor);
+        ti++;
+      }
+      if (ti >= tokens.length) break;
+
+      // Determine available horizontal span beside floats (M14)
+      let lineLeft = startX;
+      let lineRight = startX + availW;
+      if (floatCtx && floatCtx.floats.length > 0) {
+        const sp = floatCtx.availableSpace(curY, strutLH, startX, startX + availW);
+        lineLeft = sp.left;
+        lineRight = sp.right;
+      }
+      const lineAvail = Math.max(0, lineRight - lineLeft);
+      const indent = lineIndex === 0 ? (resolveLength(cStyle._textIndent, availW, true) || 0) : 0;
+
+      const lineTokens = [];
+      let lineW = indent;
+      let forcedBreak = false;
+
+      // Skip leading spaces on wrapped lines
+      while (ti < tokens.length && tokens[ti].kind === 'space') ti++;
+      if (ti >= tokens.length) break;
+
+      while (ti < tokens.length) {
+        const tok = tokens[ti];
+        if (tok.kind === 'float') {
+          placeFloatBox(tok.el, containerBox, startX, curY, availW, cbHeight, floatCtx, posAncestor);
+          ti++;
+          continue;
+        }
+        if (tok.kind === 'br') {
+          forcedBreak = true;
+          ti++;
+          break;
+        }
+        let tw = 0;
+        if (tok.kind === 'word' || tok.kind === 'space' || tok.kind === 'text') {
+          tw = measureTextWidth(tok.text, tok.style);
+        } else if (tok.kind === 'inline-block') {
+          tw = tok.box.w + tok.box.margin.left + tok.box.margin.right;
+        } else if (tok.kind === 'empty-inline') {
+          tw = tok.box.padding.left + tok.box.padding.right + tok.box.border.left + tok.box.border.right;
+        }
+
+        const canWrap = !tok.noWrap && tok.style._whiteSpace !== 'nowrap' && tok.style._whiteSpace !== 'pre';
+        if (canWrap && lineTokens.length > 0 && tok.kind !== 'space' && lineW + tw > lineAvail + 0.01) {
+          break;
+        }
+        lineTokens.push({ tok, w: tw });
+        lineW += tw;
+        ti++;
+      }
+
+      // Trim trailing space on line
+      while (lineTokens.length > 0 && lineTokens[lineTokens.length - 1].tok.kind === 'space') {
+        const popped = lineTokens.pop();
+        lineW -= popped.w;
+      }
+
+      // Compute line box height and baseline (M17, M18)
+      let maxAscent = (strutLH - strutMetrics.contentHeight) / 2 + strutMetrics.ascent;
+      let maxDescent = strutLH - maxAscent;
+      let lineHeight = strutLH;
+
+      for (const entry of lineTokens) {
+        const tok = entry.tok;
+        if (tok.kind === 'inline-block') {
+          const b = tok.box;
+          const outerH = b.h + b.margin.top + b.margin.bottom;
+          const va = b.style._verticalAlign;
+          if (va === 'top' || va === 'bottom') {
+            if (outerH > lineHeight) lineHeight = outerH;
+          } else if (va === 'middle') {
+            const half = outerH / 2;
+            if (half > maxAscent) maxAscent = half;
+            if (half > maxDescent) maxDescent = half;
+          } else {
+            // CSS 2.1 §10.8.1: baseline of inline-block is last line's baseline if overflow:visible and has lines
+            const hasVisibleLines = b.style._overflowX === 'visible' && b.style._overflowY === 'visible' && b.lines.length > 0;
+            if (hasVisibleLines) {
+              const lastLine = b.lines[b.lines.length - 1];
+              const ibAsc = (lastLine.baseline - b.y) + b.margin.top;
+              const ibDesc = (b.y + b.h - lastLine.baseline) + b.margin.bottom;
+              if (ibAsc > maxAscent) maxAscent = ibAsc;
+              if (ibDesc > maxDescent) maxDescent = ibDesc;
+            } else {
+              if (outerH > maxAscent) maxAscent = outerH;
+            }
+          }
+        } else if (tok.style) {
+          const m = getFontMetrics(tok.style);
+          const lh = getComputedLineHeightPx(tok.style);
+          const halfLead = (lh - m.contentHeight) / 2;
+          const asc = halfLead + m.ascent;
+          const desc = halfLead + m.descent;
+          if (asc > maxAscent) maxAscent = asc;
+          if (desc > maxDescent) maxDescent = desc;
+        }
+      }
+      if (maxAscent + maxDescent > lineHeight) lineHeight = maxAscent + maxDescent;
+
+      // Text alignment (M21)
+      let alignOffset = 0;
+      const ta = cStyle._textAlign;
+      if (ta === 'center') alignOffset = (lineAvail - lineW) / 2;
+      else if (ta === 'right' || ta === 'end') alignOffset = lineAvail - lineW;
+      // Note: 'justify' falls back to left (M21)
+
+      let penX = lineLeft + alignOffset + indent;
+      const baselineY = curY + maxAscent;
+      const lineItems = [];
+      const lineFragMap = new Map(); // inlineBox -> { minX, maxX, minY, maxY }
+
+      for (const entry of lineTokens) {
+        const tok = entry.tok;
+        const tw = entry.w;
+        if (tok.kind === 'inline-block') {
+          const b = tok.box;
+          const outerH = b.h + b.margin.top + b.margin.bottom;
+          const va = b.style._verticalAlign;
+          const hasVisibleLines = b.style._overflowX === 'visible' && b.style._overflowY === 'visible' && b.lines.length > 0;
+          let targetY = hasVisibleLines
+            ? (baselineY - (b.lines[b.lines.length - 1].baseline - b.y))
+            : (baselineY - b.h - b.margin.bottom);
+          if (va === 'top') targetY = curY + b.margin.top;
+          else if (va === 'bottom') targetY = curY + lineHeight - b.h - b.margin.bottom;
+          else if (va === 'middle') targetY = curY + (lineHeight - outerH) / 2 + b.margin.top;
+          const targetX = penX + b.margin.left;
+          shiftBoxSubtree(b, targetX - b.x, targetY - b.y);
+          penX += tw;
+        } else if (tok.kind === 'word' || tok.kind === 'space' || tok.kind === 'text') {
+          const m = getFontMetrics(tok.style);
+          // M18: text baseline sits at baselineY; inline content top is baselineY - ascent
+          lineItems.push({
+            kind: 'text',
+            text: tok.text,
+            style: tok.style,
+            x: penX,
+            y: baselineY,
+            top: baselineY - m.ascent,
+            w: tw,
+            h: m.contentHeight,
+            inlines: tok.inlines
+          });
+          // Update inline box fragments on this line (M20)
+          for (const ib of tok.inlines) {
+            const im = getFontMetrics(ib.style);
+            // M17: inline content area is ascent + descent, positioned at baseline - ascent (with half-leading)
+            const fragTop = Math.floor(baselineY - im.ascent) - ib.padding.top - ib.border.top;
+            const fragH = im.contentHeight + ib.padding.top + ib.padding.bottom + ib.border.top + ib.border.bottom;
+            let f = lineFragMap.get(ib);
+            if (!f) {
+              f = { minX: penX, maxX: penX + tw, minY: fragTop, maxY: fragTop + fragH };
+              lineFragMap.set(ib, f);
+            } else {
+              if (penX < f.minX) f.minX = penX;
+              if (penX + tw > f.maxX) f.maxX = penX + tw;
+              if (fragTop < f.minY) f.minY = fragTop;
+              if (fragTop + fragH > f.maxY) f.maxY = fragTop + fragH;
+            }
+          }
+          penX += tw;
+        }
+      }
+
+      for (const [ib, f] of lineFragMap.entries()) {
+        ib.fragments.push({
+          x: f.minX,
+          y: f.minY,
+          w: f.maxX - f.minX,
+          h: f.maxY - f.minY
+        });
+      }
+
+      containerBox.lines.push({
+        x: lineLeft,
+        y: curY,
+        w: lineAvail,
+        h: lineHeight,
+        baseline: baselineY,
+        items: lineItems
+      });
+      stats.lines++;
+
+      curY += lineHeight;
+      lineIndex++;
+      if (forcedBreak && ti >= tokens.length) {
+        // Trailing <br> does not add an extra blank line unless followed by content
+        break;
+      }
+    }
+
+    // Compute union bounding box for each inline box (M20)
+    for (const ib of inlineBoxes.values()) {
+      if (ib.fragments.length > 0) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const f of ib.fragments) {
+          if (f.x < minX) minX = f.x;
+          if (f.y < minY) minY = f.y;
+          if (f.x + f.w > maxX) maxX = f.x + f.w;
+          if (f.y + f.h > maxY) maxY = f.y + f.h;
+        }
+        ib.x = minX;
+        ib.y = minY;
+        ib.w = maxX - minX;
+        ib.h = maxY - minY;
+        ib.contentX = ib.x + ib.border.left + ib.padding.left;
+        ib.contentY = ib.y + ib.border.top + ib.padding.top;
+        ib.contentW = Math.max(0, ib.w - ib.border.left - ib.border.right - ib.padding.left - ib.padding.right);
+        ib.contentH = Math.max(0, ib.h - ib.border.top - ib.border.bottom - ib.padding.top - ib.padding.bottom);
+      }
+    }
+
+    return curY;
+  }
+
+  function placeFloatBox(el, parentBox, cbLeft, curY, cbWidth, cbHeight, floatCtx, posAncestor) {
+    const fBox = layoutElement(el, cbWidth, cbHeight, null, posAncestor, true);
+    fBox.parent = parentBox;
+    const outerW = fBox.w + fBox.margin.left + fBox.margin.right;
+    const outerH = fBox.h + fBox.margin.top + fBox.margin.bottom;
+    const clearY = fBox.style._clear !== 'none' ? floatCtx.clearY(fBox.style._clear, curY) : curY;
+    const placed = floatCtx.placeFloat(fBox.style._float, outerW, outerH, clearY, cbLeft, cbLeft + cbWidth);
+    const targetX = placed.x + fBox.margin.left;
+    const targetY = placed.y + fBox.margin.top;
+    shiftBoxSubtree(fBox, targetX - fBox.x, targetY - fBox.y);
+    parentBox.children.push(fBox);
+    return fBox;
+  }
+
+  // ---- FLEXBOX LAYOUT (M25) ----
+  function layoutFlex(el, cbWidth, cbHeight, posAncestor, shrinkToFit) {
+    const st = el.style;
+    const box = registerBox(createBox(el, st, 'flex'));
+    resolveBoxPaddingAndBorder(box, cbWidth);
+    resolveStaticMargins(box, cbWidth);
+
+    const padH = box.padding.left + box.padding.right;
+    const padV = box.padding.top + box.padding.bottom;
+    const borderH = box.border.left + box.border.right;
+    const borderV = box.border.top + box.border.bottom;
+
+    let contentW = computeSpecifiedContentWidth(st, cbWidth, padH, borderH);
+    if (contentW === null) {
+      if (shrinkToFit) {
+        contentW = Math.max(0, measureIntrinsicWidth(el, cbWidth).max - padH - borderH);
+      } else {
+        contentW = Math.max(0, cbWidth - box.margin.left - box.margin.right - padH - borderH);
+      }
+      contentW = applyWidthConstraints(contentW, st, cbWidth, padH, borderH);
+    }
+
+    // Horizontal auto margins for block-level flex container
+    if (!shrinkToFit && st._width.type !== 'auto') {
+      const free = cbWidth - (contentW + padH + borderH);
+      const mlAuto = st._margin.left.type === 'auto';
+      const mrAuto = st._margin.right.type === 'auto';
+      if (mlAuto && mrAuto) {
+        box.margin.left = Math.max(0, toLayoutUnit(free / 2));
+        box.margin.right = Math.max(0, toLayoutUnit(free / 2));
+      } else if (mlAuto) {
+        box.margin.left = Math.max(0, free - box.margin.right);
+      } else if (mrAuto) {
+        box.margin.right = Math.max(0, free - box.margin.left);
+      }
+      st._usedMargin.left = box.margin.left;
+      st._usedMargin.right = box.margin.right;
+    }
+
+    const specH = computeSpecifiedContentHeight(st, cbHeight, padV, borderV);
+    const isRow = st._flexDirection === 'row' || st._flexDirection === 'row-reverse';
+    const wrap = st._flexWrap === 'wrap' || st._flexWrap === 'wrap-reverse';
+    const mainGap = isRow
+      ? (resolveLength(st._columnGap, contentW, true) || 0)
+      : (resolveLength(st._rowGap, specH, true) || 0);
+    const crossGap = isRow
+      ? (resolveLength(st._rowGap, specH, true) || 0)
+      : (resolveLength(st._columnGap, contentW, true) || 0);
+
+    box.w = contentW + padH + borderH;
+    box.contentX = box.x + box.border.left + box.padding.left;
+    box.contentY = box.y + box.border.top + box.padding.top;
+    box.contentW = contentW;
+
+    const nextPosAnc = st._position !== 'static' ? box : posAncestor;
+    const flexItems = [];
+
+    for (const ch of el.children) {
+      if (ch.type !== 'element') continue;
+      const cst = ch.style;
+      if (!cst || cst._display === 'none') continue;
+      if (cst._position === 'absolute' || cst._position === 'fixed') {
+        positionedQueue.push({ el: ch, posAncestor: nextPosAnc, staticX: box.contentX, staticY: box.contentY });
+        continue;
+      }
+      const itemPadH = (resolveLength(cst._padding.left, contentW, true) || 0) + (resolveLength(cst._padding.right, contentW, true) || 0);
+      const itemPadV = (resolveLength(cst._padding.top, contentW, true) || 0) + (resolveLength(cst._padding.bottom, contentW, true) || 0);
+      const itemBorderH = (cst._borderWidth.left || 0) + (cst._borderWidth.right || 0);
+      const itemBorderV = (cst._borderWidth.top || 0) + (cst._borderWidth.bottom || 0);
+      const itemMarL = cst._margin.left.type === 'auto' ? 0 : (resolveLength(cst._margin.left, contentW, true) || 0);
+      const itemMarR = cst._margin.right.type === 'auto' ? 0 : (resolveLength(cst._margin.right, contentW, true) || 0);
+      const itemMarT = cst._margin.top.type === 'auto' ? 0 : (resolveLength(cst._margin.top, contentW, true) || 0);
+      const itemMarB = cst._margin.bottom.type === 'auto' ? 0 : (resolveLength(cst._margin.bottom, contentW, true) || 0);
+
+      // Determine flex base size (outer border-box on main axis)
+      let baseSize = 0;
+      const mainContainerSize = isRow ? contentW : specH;
+      const mainExtra = isRow ? (itemPadH + itemBorderH) : (itemPadV + itemBorderV);
+      if (cst._flexBasis.type !== 'auto') {
+        const fb = resolveLength(cst._flexBasis, mainContainerSize, true);
+        if (fb !== null) {
+          baseSize = cst._boxSizing === 'border-box' ? fb : (fb + mainExtra);
+        }
+      } else {
+        const mainProp = isRow ? cst._width : cst._height;
+        const specMain = resolveLength(mainProp, mainContainerSize, true);
+        if (specMain !== null) {
+          baseSize = cst._boxSizing === 'border-box' ? specMain : (specMain + mainExtra);
+        } else if (isRow) {
+          baseSize = measureIntrinsicWidth(ch, contentW).max;
+        } else {
+          const probe = layoutElement(ch, contentW, specH, null, nextPosAnc, true);
+          baseSize = probe.h;
+        }
+      }
+
+      // Clamp hypothetical main size by min/max
+      const minMainRaw = resolveLength(isRow ? cst._minWidth : cst._minHeight, mainContainerSize, true);
+      const maxMainRaw = resolveLength(isRow ? cst._maxWidth : cst._maxHeight, mainContainerSize, true);
+      const minMain = minMainRaw !== null ? (cst._boxSizing === 'border-box' ? minMainRaw : minMainRaw + mainExtra) : 0;
+      const maxMain = maxMainRaw !== null ? (cst._boxSizing === 'border-box' ? maxMainRaw : maxMainRaw + mainExtra) : Infinity;
+      const hypoMain = clamp(baseSize, minMain, maxMain);
+
+      flexItems.push({
+        el: ch,
+        style: cst,
+        baseSize,
+        hypoMain,
+        finalMain: hypoMain,
+        minMain,
+        maxMain,
+        mainMargins: isRow ? (itemMarL + itemMarR) : (itemMarT + itemMarB),
+        crossMargins: isRow ? (itemMarT + itemMarB) : (itemMarL + itemMarR),
+        marL: itemMarL, marR: itemMarR, marT: itemMarT, marB: itemMarB,
+        grow: cst._flexGrow,
+        shrink: cst._flexShrink
+      });
+    }
+
+    // Collect into flex lines
+    const lines = [];
+    const mainLimit = isRow ? contentW : (specH !== null ? specH : Infinity);
+    if (!wrap) {
+      if (flexItems.length > 0) lines.push(flexItems);
+    } else {
+      let curLine = [];
+      let curMain = 0;
+      for (const it of flexItems) {
+        const needed = it.hypoMain + it.mainMargins + (curLine.length > 0 ? mainGap : 0);
+        if (curLine.length > 0 && curMain + needed > mainLimit + 0.01) {
+          lines.push(curLine);
+          curLine = [it];
+          curMain = it.hypoMain + it.mainMargins;
+        } else {
+          curLine.push(it);
+          curMain += needed;
+        }
+      }
+      if (curLine.length > 0) lines.push(curLine);
+    }
+
+    // Resolve flexible lengths per line (grow / shrink weighted by shrink * baseSize)
+    const containerMain = isRow ? contentW : (specH !== null ? specH : 0);
+    for (const line of lines) {
+      const gapsTotal = mainGap * Math.max(0, line.length - 1);
+      let usedMain = gapsTotal;
+      for (const it of line) usedMain += it.hypoMain + it.mainMargins;
+      const freeSpace = (isRow || specH !== null) ? (containerMain - usedMain) : 0;
+
+      if (freeSpace > 0.01) {
+        const totalGrow = line.reduce((acc, it) => acc + it.grow, 0);
+        if (totalGrow > 0) {
+          for (const it of line) {
+            it.finalMain = clamp(it.hypoMain + freeSpace * (it.grow / totalGrow), it.minMain, it.maxMain);
+          }
+        }
+      } else if (freeSpace < -0.01) {
+        const totalScaledShrink = line.reduce((acc, it) => acc + it.shrink * it.baseSize, 0);
+        if (totalScaledShrink > 0) {
+          for (const it of line) {
+            const ratio = (it.shrink * it.baseSize) / totalScaledShrink;
+            it.finalMain = clamp(it.hypoMain + freeSpace * ratio, it.minMain, it.maxMain);
+          }
+        }
+      }
+    }
+
+    // Layout each item and compute line cross sizes
+    const lineCrossSizes = [];
+    for (const line of lines) {
+      let maxCross = 0;
+      for (const it of line) {
+        const align = it.style._alignSelf !== 'auto' ? it.style._alignSelf : st._alignItems;
+        const shouldStretch = align === 'stretch' || align === 'normal';
+        let forceW = null, forceH = null;
+        if (isRow) {
+          forceW = it.finalMain;
+          if (shouldStretch && it.style._height.type === 'auto' && lines.length === 1 && specH !== null) {
+            forceH = Math.max(0, specH - it.crossMargins);
+          }
+        } else {
+          forceH = it.finalMain;
+          if (shouldStretch && it.style._width.type === 'auto') {
+            forceW = Math.max(0, contentW - it.crossMargins);
+          }
+        }
+        const itemBox = layoutElement(it.el, contentW, specH, null, nextPosAnc, !isRow && !shouldStretch, forceW, forceH);
+        itemBox.parent = box;
+        it.box = itemBox;
+        box.children.push(itemBox);
+        const crossOuter = isRow ? (itemBox.h + itemBox.margin.top + itemBox.margin.bottom) : (itemBox.w + itemBox.margin.left + itemBox.margin.right);
+        if (crossOuter > maxCross) maxCross = crossOuter;
+      }
+      lineCrossSizes.push(maxCross);
+    }
+
+    // Single-line cross size fills definite container cross size
+    if (lines.length === 1) {
+      if (isRow && specH !== null) lineCrossSizes[0] = specH;
+      if (!isRow) lineCrossSizes[0] = contentW;
+    }
+
+    // Position items along main and cross axes
+    let crossCursor = 0;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li];
+      const lineCross = lineCrossSizes[li];
+      const gapsTotal = mainGap * Math.max(0, line.length - 1);
+      const totalItemsMain = line.reduce((acc, it) => acc + (isRow ? (it.box.w + it.box.margin.left + it.box.margin.right) : (it.box.h + it.box.margin.top + it.box.margin.bottom)), 0);
+      const availMain = isRow ? contentW : (specH !== null ? specH : totalItemsMain + gapsTotal);
+      const remaining = Math.max(0, availMain - totalItemsMain - gapsTotal);
+
+      let mainStart = 0;
+      let extraGap = 0;
+      const jc = st._justifyContent;
+      if (jc === 'flex-end' || jc === 'end') {
+        mainStart = remaining;
+      } else if (jc === 'center') {
+        mainStart = remaining / 2;
+      } else if (jc === 'space-between' && line.length > 1) {
+        extraGap = remaining / (line.length - 1);
+      } else if (jc === 'space-around' && line.length > 0) {
+        extraGap = remaining / line.length;
+        mainStart = extraGap / 2;
+      } else if (jc === 'space-evenly' && line.length > 0) {
+        extraGap = remaining / (line.length + 1);
+        mainStart = extraGap;
+      }
+
+      let mainCursor = mainStart;
+      for (let ii = 0; ii < line.length; ii++) {
+        const it = line[ii];
+        const ib = it.box;
+        const align = it.style._alignSelf !== 'auto' ? it.style._alignSelf : st._alignItems;
+        const itemCrossOuter = isRow ? (ib.h + ib.margin.top + ib.margin.bottom) : (ib.w + ib.margin.left + ib.margin.right);
+
+        // Stretch multi-line items if needed
+        if ((align === 'stretch' || align === 'normal') && isRow && it.style._height.type === 'auto' && lineCross > itemCrossOuter) {
+          ib.h = Math.max(0, lineCross - ib.margin.top - ib.margin.bottom);
+          ib.contentH = Math.max(0, ib.h - ib.padding.top - ib.padding.bottom - ib.border.top - ib.border.bottom);
+        }
+
+        let crossOffset = 0;
+        const finalCrossOuter = isRow ? (ib.h + ib.margin.top + ib.margin.bottom) : (ib.w + ib.margin.left + ib.margin.right);
+        if (align === 'center') crossOffset = (lineCross - finalCrossOuter) / 2;
+        else if (align === 'flex-end' || align === 'end') crossOffset = lineCross - finalCrossOuter;
+
+        const targetX = isRow
+          ? (box.contentX + mainCursor + ib.margin.left)
+          : (box.contentX + crossCursor + crossOffset + ib.margin.left);
+        const targetY = isRow
+          ? (box.contentY + crossCursor + crossOffset + ib.margin.top)
+          : (box.contentY + mainCursor + ib.margin.top);
+
+        shiftBoxSubtree(ib, targetX - ib.x, targetY - ib.y);
+        mainCursor += (isRow ? (ib.w + ib.margin.left + ib.margin.right) : (ib.h + ib.margin.top + ib.margin.bottom)) + mainGap + extraGap;
+      }
+      crossCursor += lineCross + crossGap;
+    }
+
+    const totalCross = lines.length > 0 ? (crossCursor - crossGap) : 0;
+    let contentH;
+    if (specH !== null) {
+      contentH = specH;
+    } else if (isRow) {
+      contentH = totalCross;
+    } else {
+      // Column flex auto height = sum of main sizes + gaps
+      contentH = lines.length > 0
+        ? lines[0].reduce((acc, it) => acc + it.box.h + it.box.margin.top + it.box.margin.bottom, 0) + mainGap * Math.max(0, lines[0].length - 1)
+        : 0;
+    }
+    contentH = applyHeightConstraints(contentH, st, cbHeight, padV, borderV);
+    box.contentH = contentH;
+    box.h = contentH + padV + borderV;
+    return box;
+  }
+
+  // ---- GRID LAYOUT (M26) ----
+  function parseTrackList(raw) {
+    if (!raw || raw.trim().toLowerCase() === 'none') return [];
+    const tokens = [];
+    let s = raw.trim();
+    // Expand repeat(n, ...)
+    s = s.replace(/repeat\(\s*(\d+)\s*,\s*([^)]+)\)/gi, (_, countStr, inner) => {
+      const count = parseInt(countStr, 10) || 0;
+      return Array(count).fill(inner.trim()).join(' ');
+    });
+    for (const tok of splitWhitespaceTopLevel(s)) {
+      const tl = tok.toLowerCase();
+      if (tl === 'auto') tokens.push({ type: 'auto' });
+      else if (tl.endsWith('fr')) tokens.push({ type: 'fr', value: parseFloat(tl) || 0 });
+      else if (tl.endsWith('%')) tokens.push({ type: 'pct', value: (parseFloat(tl) || 0) / 100 });
+      else if (tl.endsWith('px')) tokens.push({ type: 'px', value: parseFloat(tl) || 0 });
+      else tokens.push({ type: 'auto' });
+    }
+    return tokens;
+  }
+
+  function parseGridLine(raw) {
+    if (!raw) return null;
+    const s = raw.trim().toLowerCase();
+    if (s === 'auto') return null;
+    if (s.startsWith('span')) {
+      const n = parseInt(s.replace('span', '').trim(), 10);
+      return Number.isFinite(n) ? { span: Math.max(1, n) } : null;
+    }
+    const n = parseInt(s, 10);
+    return Number.isFinite(n) && n >= 1 ? { line: n } : null;
+  }
+
+  function layoutGrid(el, cbWidth, cbHeight, posAncestor, shrinkToFit) {
+    const st = el.style;
+    const box = registerBox(createBox(el, st, 'grid'));
+    resolveBoxPaddingAndBorder(box, cbWidth);
+    resolveStaticMargins(box, cbWidth);
+
+    const padH = box.padding.left + box.padding.right;
+    const padV = box.padding.top + box.padding.bottom;
+    const borderH = box.border.left + box.border.right;
+    const borderV = box.border.top + box.border.bottom;
+
+    let contentW = computeSpecifiedContentWidth(st, cbWidth, padH, borderH);
+    if (contentW === null) {
+      contentW = Math.max(0, cbWidth - box.margin.left - box.margin.right - padH - borderH);
+      contentW = applyWidthConstraints(contentW, st, cbWidth, padH, borderH);
+    }
+    const specH = computeSpecifiedContentHeight(st, cbHeight, padV, borderV);
+
+    box.w = contentW + padH + borderH;
+    box.contentX = box.x + box.border.left + box.padding.left;
+    box.contentY = box.y + box.border.top + box.padding.top;
+    box.contentW = contentW;
+
+    const colGap = resolveLength(st._columnGap, contentW, true) || 0;
+    const rowGap = resolveLength(st._rowGap, specH, true) || 0;
+    const colTracks = parseTrackList(st._gridTemplateColumns);
+    const rowTracks = parseTrackList(st._gridTemplateRows);
+    const autoRowTracks = parseTrackList(st._gridAutoRows);
+    const defaultRowTrack = autoRowTracks[0] || { type: 'auto' };
+
+    const numCols = Math.max(1, colTracks.length);
+    const nextPosAnc = st._position !== 'static' ? box : posAncestor;
+
+    // Collect grid items
+    const items = [];
+    for (const ch of el.children) {
+      if (ch.type !== 'element') continue;
+      const cst = ch.style;
+      if (!cst || cst._display === 'none') continue;
+      if (cst._position === 'absolute' || cst._position === 'fixed') {
+        positionedQueue.push({ el: ch, posAncestor: nextPosAnc, staticX: box.contentX, staticY: box.contentY });
+        continue;
+      }
+      const cs = parseGridLine(cst._gridColStart);
+      const ce = parseGridLine(cst._gridColEnd);
+      const rs = parseGridLine(cst._gridRowStart);
+      const re = parseGridLine(cst._gridRowEnd);
+      let colStart = cs && cs.line ? cs.line - 1 : null;
+      let colSpan = 1;
+      if (colStart !== null && ce && ce.line) colSpan = Math.max(1, ce.line - 1 - colStart);
+      else if (ce && ce.span) colSpan = ce.span;
+      else if (cs && cs.span) colSpan = cs.span;
+
+      let rowStart = rs && rs.line ? rs.line - 1 : null;
+      let rowSpan = 1;
+      if (rowStart !== null && re && re.line) rowSpan = Math.max(1, re.line - 1 - rowStart);
+      else if (re && re.span) rowSpan = re.span;
+      else if (rs && rs.span) rowSpan = rs.span;
+
+      items.push({ el: ch, style: cst, colStart, colSpan, rowStart, rowSpan });
+    }
+
+    // Placement grid (M26): explicit first, then auto-placed in row order skipping occupied cells
+    const occupied = new Set();
+    function isFree(r, c, rs, cs) {
+      for (let rr = r; rr < r + rs; rr++) {
+        for (let cc = c; cc < c + cs; cc++) {
+          if (occupied.has(`${rr},${cc}`)) return false;
+        }
+      }
+      return true;
+    }
+    function mark(r, c, rs, cs) {
+      for (let rr = r; rr < r + rs; rr++) {
+        for (let cc = c; cc < c + cs; cc++) {
+          occupied.add(`${rr},${cc}`);
+        }
+      }
+    }
+
+    let totalCols = numCols;
+    let totalRows = rowTracks.length;
+
+    // 1. Definite row and col
+    for (const it of items) {
+      if (it.colStart !== null && it.rowStart !== null) {
+        mark(it.rowStart, it.colStart, it.rowSpan, it.colSpan);
+        if (it.colStart + it.colSpan > totalCols) totalCols = it.colStart + it.colSpan;
+        if (it.rowStart + it.rowSpan > totalRows) totalRows = it.rowStart + it.rowSpan;
+      }
+    }
+    // 2. Definite row only
+    for (const it of items) {
+      if (it.rowStart !== null && it.colStart === null) {
+        let c = 0;
+        while (!isFree(it.rowStart, c, it.rowSpan, it.colSpan)) c++;
+        it.colStart = c;
+        mark(it.rowStart, it.colStart, it.rowSpan, it.colSpan);
+        if (it.colStart + it.colSpan > totalCols) totalCols = it.colStart + it.colSpan;
+        if (it.rowStart + it.rowSpan > totalRows) totalRows = it.rowStart + it.rowSpan;
+      }
+    }
+    // 3. Definite col only or fully auto
+    let cursorR = 0, cursorC = 0;
+    for (const it of items) {
+      if (it.colStart !== null && it.rowStart === null) {
+        let r = 0;
+        while (!isFree(r, it.colStart, it.rowSpan, it.colSpan)) r++;
+        it.rowStart = r;
+        mark(it.rowStart, it.colStart, it.rowSpan, it.colSpan);
+        if (it.colStart + it.colSpan > totalCols) totalCols = it.colStart + it.colSpan;
+        if (it.rowStart + it.rowSpan > totalRows) totalRows = it.rowStart + it.rowSpan;
+      } else if (it.colStart === null && it.rowStart === null) {
+        while (true) {
+          if (cursorC + it.colSpan <= totalCols && isFree(cursorR, cursorC, it.rowSpan, it.colSpan)) {
+            it.rowStart = cursorR;
+            it.colStart = cursorC;
+            mark(it.rowStart, it.colStart, it.rowSpan, it.colSpan);
+            cursorC += it.colSpan;
+            if (cursorC >= totalCols) { cursorC = 0; cursorR++; }
+            break;
+          }
+          cursorC++;
+          if (cursorC >= totalCols) { cursorC = 0; cursorR++; }
+        }
+        if (it.rowStart + it.rowSpan > totalRows) totalRows = it.rowStart + it.rowSpan;
+      }
+    }
+
+    // Resolve column track widths
+    const colWidths = new Array(totalCols).fill(0);
+    let fixedColSum = colGap * Math.max(0, totalCols - 1);
+    let totalFr = 0;
+    const autoCols = [];
+    for (let c = 0; c < totalCols; c++) {
+      const tr = colTracks[c] || { type: 'auto' };
+      if (tr.type === 'px') { colWidths[c] = tr.value; fixedColSum += tr.value; }
+      else if (tr.type === 'pct') { colWidths[c] = toLayoutUnit(tr.value * contentW); fixedColSum += colWidths[c]; }
+      else if (tr.type === 'fr') { totalFr += tr.value; }
+      else { autoCols.push(c); }
+    }
+    const remW = Math.max(0, contentW - fixedColSum);
+    if (totalFr > 0) {
+      for (let c = 0; c < totalCols; c++) {
+        const tr = colTracks[c];
+        if (tr && tr.type === 'fr') colWidths[c] = remW * (tr.value / totalFr);
+      }
+    } else if (autoCols.length > 0) {
+      const each = remW / autoCols.length;
+      for (const c of autoCols) colWidths[c] = each;
+    }
+
+    // Resolve row track heights
+    const rowHeights = new Array(totalRows).fill(0);
+    const isAutoRow = new Array(totalRows).fill(false);
+    for (let r = 0; r < totalRows; r++) {
+      const tr = rowTracks[r] || defaultRowTrack;
+      if (tr.type === 'px') rowHeights[r] = tr.value;
+      else if (tr.type === 'pct' && specH !== null) rowHeights[r] = toLayoutUnit(tr.value * specH);
+      else isAutoRow[r] = true;
+    }
+
+    // First pass for auto rows
+    for (const it of items) {
+      let cellW = 0;
+      for (let c = it.colStart; c < it.colStart + it.colSpan; c++) {
+        cellW += colWidths[c] + (c > it.colStart ? colGap : 0);
+      }
+      if (it.rowSpan === 1 && isAutoRow[it.rowStart]) {
+        const probe = layoutElement(it.el, cellW, null, null, nextPosAnc, false, cellW, null);
+        if (probe.h > rowHeights[it.rowStart]) rowHeights[it.rowStart] = probe.h;
+      }
+    }
+
+    // Compute track offsets
+    const colX = [];
+    let cx = 0;
+    for (let c = 0; c < totalCols; c++) { colX.push(cx); cx += colWidths[c] + colGap; }
+    const rowY = [];
+    let ry = 0;
+    for (let r = 0; r < totalRows; r++) { rowY.push(ry); ry += rowHeights[r] + rowGap; }
+
+    // Final layout & placement of items
+    for (const it of items) {
+      let cellW = 0;
+      for (let c = it.colStart; c < it.colStart + it.colSpan; c++) {
+        cellW += colWidths[c] + (c > it.colStart ? colGap : 0);
+      }
+      let cellH = 0;
+      for (let r = it.rowStart; r < it.rowStart + it.rowSpan; r++) {
+        cellH += rowHeights[r] + (r > it.rowStart ? rowGap : 0);
+      }
+      const forceW = it.style._width.type === 'auto' ? cellW : null;
+      const forceH = it.style._height.type === 'auto' ? cellH : null;
+      const itemBox = layoutElement(it.el, cellW, cellH, null, nextPosAnc, false, forceW, forceH);
+      itemBox.parent = box;
+      const targetX = box.contentX + colX[it.colStart] + itemBox.margin.left;
+      const targetY = box.contentY + rowY[it.rowStart] + itemBox.margin.top;
+      shiftBoxSubtree(itemBox, targetX - itemBox.x, targetY - itemBox.y);
+      box.children.push(itemBox);
+    }
+
+    const autoH = totalRows > 0 ? (ry - rowGap) : 0;
+    const contentH = applyHeightConstraints(specH !== null ? specH : autoH, st, cbHeight, padV, borderV);
+    box.contentH = contentH;
+    box.h = contentH + padV + borderV;
+    return box;
+  }
+
+  // ---- TABLE LAYOUT (M27) ----
+  function layoutTable(el, cbWidth, cbHeight, posAncestor) {
+    const st = el.style;
+    const box = registerBox(createBox(el, st, 'table'));
+    resolveBoxPaddingAndBorder(box, cbWidth);
+    resolveStaticMargins(box, cbWidth);
+
+    const isCollapse = st._borderCollapse === 'collapse';
+    const bspX = isCollapse ? 0 : (st._borderSpacingX || 0);
+    const bspY = isCollapse ? 0 : (st._borderSpacingY || 0);
+
+    // Collect rows (handling table-row-group, direct table-row, and anonymous rows for bare table-cells)
+    const rowEntries = []; // { rowEl, cells: [{ el, colspan }] }
+    function collectRows(parentEl) {
+      let anonCells = [];
+      function flushAnon() {
+        if (anonCells.length > 0) {
+          rowEntries.push({ rowEl: null, cells: anonCells });
+          anonCells = [];
+        }
+      }
+      for (const ch of parentEl.children) {
+        if (ch.type !== 'element') continue;
+        const cst = ch.style;
+        if (!cst || cst._display === 'none') continue;
+        const d = cst._display;
+        if (d === 'table-row-group' || d === 'table-header-group' || d === 'table-footer-group') {
+          flushAnon();
+          collectRows(ch);
+        } else if (d === 'table-row') {
+          flushAnon();
+          const cells = [];
+          for (const cell of ch.children) {
+            if (cell.type === 'element' && cell.style && cell.style._display !== 'none') {
+              const colspan = Math.max(1, parseInt(cell.attrs && cell.attrs.colspan, 10) || 1);
+              cells.push({ el: cell, colspan });
+            }
+          }
+          rowEntries.push({ rowEl: ch, cells });
+        } else if (d === 'table-cell') {
+          const colspan = Math.max(1, parseInt(ch.attrs && ch.attrs.colspan, 10) || 1);
+          anonCells.push({ el: ch, colspan });
+        }
+      }
+      flushAnon();
+    }
+    collectRows(el);
+
+    let numCols = 0;
+    for (const r of rowEntries) {
+      let c = 0;
+      for (const cell of r.cells) c += cell.colspan;
+      if (c > numCols) numCols = c;
+    }
+
+    const padH = box.padding.left + box.padding.right;
+    const padV = box.padding.top + box.padding.bottom;
+    const borderH = box.border.left + box.border.right;
+    const borderV = box.border.top + box.border.bottom;
+    const totalSpacingX = bspX * (numCols + 1);
+    const specTableW = computeSpecifiedContentWidth(st, cbWidth, padH, borderH);
+
+    const colWidths = new Array(numCols).fill(0);
+
+    if (numCols > 0) {
+      if (st._tableLayout === 'fixed' && specTableW !== null) {
+        // M27: fixed layout reads ONLY the first row's cells and table width
+        const firstRow = rowEntries[0];
+        const availForCells = Math.max(0, specTableW - totalSpacingX);
+        const fixedCols = new Array(numCols).fill(null);
+        if (firstRow) {
+          let ci = 0;
+          for (const cell of firstRow.cells) {
+            const cst = cell.el.style;
+            const cPadH = (resolveLength(cst._padding.left, specTableW, true) || 0) + (resolveLength(cst._padding.right, specTableW, true) || 0);
+            const cBorderH = isCollapse ? 0 : ((cst._borderWidth.left || 0) + (cst._borderWidth.right || 0));
+            const cw = resolveLength(cst._width, specTableW, true);
+            if (cw !== null) {
+              const outer = cst._boxSizing === 'border-box' ? cw : (cw + cPadH + cBorderH);
+              const perCol = outer / cell.colspan;
+              for (let k = 0; k < cell.colspan && ci + k < numCols; k++) fixedCols[ci + k] = perCol;
+            }
+            ci += cell.colspan;
+          }
+        }
+        let assigned = 0;
+        let autoCount = 0;
+        for (let c = 0; c < numCols; c++) {
+          if (fixedCols[c] !== null) { colWidths[c] = fixedCols[c]; assigned += fixedCols[c]; }
+          else autoCount++;
+        }
+        if (autoCount > 0) {
+          const each = Math.max(0, availForCells - assigned) / autoCount;
+          for (let c = 0; c < numCols; c++) {
+            if (fixedCols[c] === null) colWidths[c] = each;
+          }
+        }
+      } else {
+        // M27: auto layout from cell min/max content widths
+        const colMin = new Array(numCols).fill(0);
+        const colMax = new Array(numCols).fill(0);
+        const colSpec = new Array(numCols).fill(null);
+
+        for (const r of rowEntries) {
+          let ci = 0;
+          for (const cell of r.cells) {
+            const cst = cell.el.style;
+            const m = measureIntrinsicWidth(cell.el, cbWidth);
+            const cw = resolveLength(cst._width, specTableW || cbWidth, true);
+            if (cell.colspan === 1) {
+              if (m.min > colMin[ci]) colMin[ci] = m.min;
+              if (m.max > colMax[ci]) colMax[ci] = m.max;
+              if (cw !== null) {
+                const cPadH = (resolveLength(cst._padding.left, cbWidth, true) || 0) + (resolveLength(cst._padding.right, cbWidth, true) || 0);
+                const cBorderH = (cst._borderWidth.left || 0) + (cst._borderWidth.right || 0);
+                const outer = cst._boxSizing === 'border-box' ? cw : (cw + cPadH + cBorderH);
+                if (colSpec[ci] === null || outer > colSpec[ci]) colSpec[ci] = outer;
+                if (outer > colMax[ci]) colMax[ci] = outer;
+              }
+            }
+            ci += cell.colspan;
+          }
+        }
+
+        const sumMax = colMax.reduce((a, b) => a + b, 0);
+        const sumMin = colMin.reduce((a, b) => a + b, 0);
+        const availTableW = specTableW !== null
+          ? Math.max(0, specTableW - totalSpacingX)
+          : Math.min(Math.max(0, cbWidth - box.margin.left - box.margin.right - padH - borderH - totalSpacingX), sumMax);
+
+        if (specTableW === null) {
+          // Shrink-to-fit (M27)
+          if (sumMax <= availTableW || sumMax === 0) {
+            for (let c = 0; c < numCols; c++) colWidths[c] = colMax[c];
+          } else if (sumMin >= availTableW) {
+            for (let c = 0; c < numCols; c++) colWidths[c] = colMin[c];
+          } else {
+            const diff = sumMax - sumMin;
+            const extra = availTableW - sumMin;
+            for (let c = 0; c < numCols; c++) {
+              colWidths[c] = colMin[c] + extra * ((colMax[c] - colMin[c]) / diff);
+            }
+          }
+        } else {
+          // Definite table width
+          let fixedSum = 0;
+          let flexCols = [];
+          for (let c = 0; c < numCols; c++) {
+            if (colSpec[c] !== null) { colWidths[c] = colSpec[c]; fixedSum += colSpec[c]; }
+            else flexCols.push(c);
+          }
+          const rem = Math.max(0, availTableW - fixedSum);
+          if (flexCols.length > 0) {
+            const flexMaxSum = flexCols.reduce((a, c) => a + colMax[c], 0);
+            if (flexMaxSum > 0) {
+              for (const c of flexCols) colWidths[c] = rem * (colMax[c] / flexMaxSum);
+            } else {
+              for (const c of flexCols) colWidths[c] = rem / flexCols.length;
+            }
+          } else if (fixedSum > 0 && fixedSum < availTableW) {
+            const scale = availTableW / fixedSum;
+            for (let c = 0; c < numCols; c++) colWidths[c] *= scale;
+          }
+        }
+      }
+    }
+
+    const finalContentW = specTableW !== null
+      ? Math.max(specTableW, colWidths.reduce((a, b) => a + b, 0) + totalSpacingX)
+      : (colWidths.reduce((a, b) => a + b, 0) + totalSpacingX);
+
+    box.w = finalContentW + padH + borderH;
+    box.contentW = finalContentW;
+    box.contentX = box.x + box.border.left + box.padding.left;
+    box.contentY = box.y + box.border.top + box.padding.top;
+
+    // Horizontal auto margins
+    if (st._margin.left.type === 'auto' || st._margin.right.type === 'auto') {
+      const free = Math.max(0, cbWidth - box.w);
+      if (st._margin.left.type === 'auto' && st._margin.right.type === 'auto') {
+        box.margin.left = toLayoutUnit(free / 2);
+        box.margin.right = toLayoutUnit(free / 2);
+      } else if (st._margin.left.type === 'auto') {
+        box.margin.left = Math.max(0, free - box.margin.right);
+      } else {
+        box.margin.right = Math.max(0, free - box.margin.left);
+      }
+      st._usedMargin.left = box.margin.left;
+      st._usedMargin.right = box.margin.right;
+    }
+
+    const nextPosAnc = st._position !== 'static' ? box : posAncestor;
+    let curY = box.contentY + bspY;
+
+    for (const r of rowEntries) {
+      const rowBox = r.rowEl ? registerBox(createBox(r.rowEl, r.rowEl.style, 'table-row')) : createBox(null, st, 'table-row');
+      rowBox.parent = box;
+      rowBox.x = box.contentX + bspX;
+      rowBox.y = curY;
+      rowBox.w = Math.max(0, finalContentW - 2 * bspX);
+
+      let ci = 0;
+      let cellX = box.contentX + bspX;
+      let rowH = 0;
+      const placedCells = [];
+
+      for (const cell of r.cells) {
+        let spanW = 0;
+        for (let k = 0; k < cell.colspan && ci + k < numCols; k++) {
+          spanW += colWidths[ci + k] + (k > 0 ? bspX : 0);
+        }
+        const cellBox = layoutElement(cell.el, spanW, null, null, nextPosAnc, false, spanW, null);
+        cellBox.parent = rowBox;
+        if (cellBox.h > rowH) rowH = cellBox.h;
+        placedCells.push({ cellBox, x: cellX });
+        cellX += spanW + bspX;
+        ci += cell.colspan;
+      }
+
+      rowBox.h = rowH;
+      rowBox.contentX = rowBox.x;
+      rowBox.contentY = rowBox.y;
+      rowBox.contentW = rowBox.w;
+      rowBox.contentH = rowBox.h;
+
+      for (const pc of placedCells) {
+        const cb = pc.cellBox;
+        // Stretch cell height to row height
+        const extraH = rowH - cb.h;
+        if (extraH > 0) {
+          cb.h = rowH;
+          cb.contentH += extraH;
+        }
+        shiftBoxSubtree(cb, pc.x - cb.x, curY - cb.y);
+        rowBox.children.push(cb);
+      }
+
+      box.children.push(rowBox);
+      curY += rowH + bspY;
+    }
+
+    const totalH = Math.max(0, curY - box.contentY);
+    const specH = computeSpecifiedContentHeight(st, cbHeight, padV, borderV);
+    box.contentH = applyHeightConstraints(specH !== null ? Math.max(specH, totalH) : totalH, st, cbHeight, padV, borderV);
+    box.h = box.contentH + padV + borderV;
+    return box;
+  }
+
+  // ---- BLOCK FORMATTING CONTEXT (M9 - M15, M28) ----
+  function layoutElement(el, cbWidth, cbHeight, parentFloatCtx, posAncestor, shrinkToFit = false, forceBorderW = null, forceBorderH = null) {
+    const st = el.style;
+    if (st._display === 'flex' || st._display === 'inline-flex') {
+      return layoutFlex(el, cbWidth, cbHeight, posAncestor, shrinkToFit);
+    }
+    if (st._display === 'grid' || st._display === 'inline-grid') {
+      return layoutGrid(el, cbWidth, cbHeight, posAncestor, shrinkToFit);
+    }
+    if (st._display === 'table' || st._display === 'inline-table') {
+      return layoutTable(el, cbWidth, cbHeight, posAncestor);
+    }
+
+    const isRoot = el.tag === 'html';
+    const isBFC = establishesBFC(st, isRoot);
+    const floatCtx = isBFC ? new FloatContext() : (parentFloatCtx || new FloatContext());
+    const box = registerBox(createBox(el, st, st._display === 'inline-block' ? 'inline-block' : 'block'));
+    box.isRoot = isRoot;
+
+    resolveBoxPaddingAndBorder(box, cbWidth);
+    resolveStaticMargins(box, cbWidth);
+
+    const padH = box.padding.left + box.padding.right;
+    const padV = box.padding.top + box.padding.bottom;
+    const borderH = box.border.left + box.border.right;
+    const borderV = box.border.top + box.border.bottom;
+
+    // Width resolution (M9)
+    let contentW;
+    if (forceBorderW !== null) {
+      contentW = Math.max(0, forceBorderW - padH - borderH);
+    } else {
+      const specW = computeSpecifiedContentWidth(st, cbWidth, padH, borderH);
+      if (specW !== null) {
+        contentW = specW;
+      } else if (shrinkToFit) {
+        const intr = measureIntrinsicWidth(el, cbWidth);
+        const avail = Math.max(0, cbWidth - box.margin.left - box.margin.right);
+        const stf = Math.min(Math.max(intr.min, avail), intr.max);
+        contentW = applyWidthConstraints(Math.max(0, stf - padH - borderH), st, cbWidth, padH, borderH);
+      } else {
+        contentW = Math.max(0, cbWidth - box.margin.left - box.margin.right - padH - borderH);
+        contentW = applyWidthConstraints(contentW, st, cbWidth, padH, borderH);
+      }
+    }
+
+    // Horizontal auto margins on fixed-width blocks (M9, M8)
+    if (!shrinkToFit && forceBorderW === null && (st._width.type !== 'auto' || st._maxWidth.type !== 'none')) {
+      const outerNoMargins = contentW + padH + borderH;
+      const free = cbWidth - outerNoMargins;
+      const mlAuto = st._margin.left.type === 'auto';
+      const mrAuto = st._margin.right.type === 'auto';
+      if (mlAuto && mrAuto) {
+        const half = Math.max(0, toLayoutUnit(free / 2));
+        box.margin.left = half;
+        box.margin.right = Math.max(0, free - half);
+      } else if (mlAuto) {
+        box.margin.left = Math.max(0, free - box.margin.right);
+      } else if (mrAuto) {
+        box.margin.right = Math.max(0, free - box.margin.left);
+      }
+      st._usedMargin.left = box.margin.left;
+      st._usedMargin.right = box.margin.right;
+    }
+
+    const specH = forceBorderH !== null
+      ? Math.max(0, forceBorderH - padV - borderV)
+      : computeSpecifiedContentHeight(st, cbHeight, padV, borderV);
+
+    box.w = contentW + padH + borderH;
+    box.contentW = contentW;
+    box.contentX = box.x + box.border.left + box.padding.left;
+    box.contentY = box.y + box.border.top + box.padding.top;
+
+    const nextPosAnc = (st._position !== 'static' || isRoot) ? box : posAncestor;
+
+    // Partition children into block-level and inline-level runs
+    const hasBlockChild = el.children.some((c) => {
+      if (c.type !== 'element' || !c.style || c.style._display === 'none') return false;
+      if (c.style._position === 'absolute' || c.style._position === 'fixed') return false;
+      if (c.style._float !== 'none') return false;
+      return isBlockLevelDisplay(c.style._display);
+    });
+
+    // List marker generation (M29)
+    if (st._display === 'list-item' && st._listStyleType !== 'none') {
+      const sibs = el.parent ? el.parent.children.filter((c) => c.type === 'element' && c.style && c.style._display === 'list-item') : [el];
+      const idx = sibs.indexOf(el) + 1;
+      box.listMarker = st._listStyleType === 'decimal' ? `${idx}.` : '\u2022';
+    }
+
+    let curY = box.contentY;
+    let firstChildMarginTop = null;
+    let lastChildMarginBottom = null;
+    let pendingMargins = []; // margins waiting to collapse with next in-flow sibling
+    let hasInFlowContent = false;
+
+    const canCollapseTop = !isBFC && !isRoot && box.border.top === 0 && box.padding.top === 0 && st._clear === 'none';
+    const canCollapseBottom = !isBFC && !isRoot && box.border.bottom === 0 && box.padding.bottom === 0 && specH === null;
+
+    if (!hasBlockChild) {
+      // Pure inline formatting context (possibly with floats and abs children)
+      const endY = layoutInlineChildren(box, el.children, box.contentX, curY, contentW, specH, floatCtx, nextPosAnc);
+      if (endY > curY) hasInFlowContent = true;
+      curY = endY;
+    } else {
+      // Block formatting with possible anonymous inline runs
+      let inlineRun = [];
+      function flushInlineRun() {
+        if (inlineRun.length === 0) return;
+        const meaningful = inlineRun.some((n) => n.type === 'element' || (n.type === 'text' && n.text.trim().length > 0));
+        if (!meaningful) { inlineRun = []; return; }
+        if (pendingMargins.length > 0) {
+          curY += collapseMargins(pendingMargins);
+          pendingMargins = [];
+        }
+        const endY = layoutInlineChildren(box, inlineRun, box.contentX, curY, contentW, specH, floatCtx, nextPosAnc);
+        if (endY > curY) hasInFlowContent = true;
+        curY = endY;
+        inlineRun = [];
+      }
+
+      for (const ch of el.children) {
+        if (ch.type === 'text') {
+          inlineRun.push(ch);
+          continue;
+        }
+        if (ch.type !== 'element') continue;
+        const cst = ch.style;
+        if (!cst || cst._display === 'none') continue;
+        if (cst._position === 'absolute' || cst._position === 'fixed') {
+          positionedQueue.push({ el: ch, posAncestor: nextPosAnc, staticX: box.contentX, staticY: curY });
+          continue;
+        }
+        if (cst._float === 'left' || cst._float === 'right') {
+          flushInlineRun();
+          const fY = curY + (pendingMargins.length > 0 ? collapseMargins(pendingMargins) : 0);
+          placeFloatBox(ch, box, box.contentX, fY, contentW, specH, floatCtx, nextPosAnc);
+          continue;
+        }
+        if (!isBlockLevelDisplay(cst._display)) {
+          inlineRun.push(ch);
+          continue;
+        }
+
+        flushInlineRun();
+
+        const childBox = layoutElement(ch, contentW, specH, floatCtx, nextPosAnc, false);
+        childBox.parent = box;
+        const childSelfCollapsing = childBox._selfCollapsing === true;
+        const childMarginTop = childBox._collapsedTop !== undefined ? childBox._collapsedTop : childBox.margin.top;
+        const childMarginBottom = childBox._collapsedBottom !== undefined ? childBox._collapsedBottom : childBox.margin.bottom;
+
+        // Clearance (M15)
+        let clearance = 0;
+        const hasClear = cst._clear !== 'none';
+        if (hasClear) {
+          const hypotheticalY = curY + collapseMargins(pendingMargins.concat([childMarginTop]));
+          const clearedY = floatCtx.clearY(cst._clear, hypotheticalY);
+          if (clearedY > hypotheticalY) {
+            clearance = clearedY - hypotheticalY;
+          }
+        }
+
+        // First in-flow child top margin collapsing with parent (M11)
+        if (!hasInFlowContent && pendingMargins.length === 0 && canCollapseTop && !hasClear) {
+          if (childSelfCollapsing) {
+            pendingMargins.push(childMarginTop, childMarginBottom);
+            const targetX = box.contentX + childBox.margin.left;
+            shiftBoxSubtree(childBox, targetX - (childBox.x - childBox.relOffsetX), curY - (childBox.y - childBox.relOffsetY));
+            box.children.push(childBox);
+            continue;
+          }
+          firstChildMarginTop = childMarginTop;
+          const targetX = box.contentX + childBox.margin.left;
+          shiftBoxSubtree(childBox, targetX - (childBox.x - childBox.relOffsetX), curY - (childBox.y - childBox.relOffsetY));
+          box.children.push(childBox);
+          curY += childBox.h;
+          hasInFlowContent = true;
+          pendingMargins = [childMarginBottom];
+          continue;
+        }
+
+        if (childSelfCollapsing && !hasClear) {
+          // Empty self-collapsing block (M11)
+          pendingMargins.push(childMarginTop);
+          const posY = curY + collapseMargins(pendingMargins);
+          const targetX = box.contentX + childBox.margin.left;
+          shiftBoxSubtree(childBox, targetX - (childBox.x - childBox.relOffsetX), posY - (childBox.y - childBox.relOffsetY));
+          box.children.push(childBox);
+          pendingMargins.push(childMarginBottom);
+          continue;
+        }
+
+        const collapsedGap = collapseMargins(pendingMargins.concat([childMarginTop])) + clearance;
+        const targetY = curY + collapsedGap;
+        const targetX = box.contentX + childBox.margin.left;
+        shiftBoxSubtree(childBox, targetX - (childBox.x - childBox.relOffsetX), targetY - (childBox.y - childBox.relOffsetY));
+        box.children.push(childBox);
+        curY = targetY + childBox.h;
+        hasInFlowContent = true;
+        pendingMargins = [childMarginBottom];
+      }
+
+      flushInlineRun();
+    }
+
+    // Handle remaining bottom margin of last in-flow child (M11)
+    if (pendingMargins.length > 0) {
+      if (canCollapseBottom) {
+        lastChildMarginBottom = collapseMargins(pendingMargins);
+      } else {
+        curY += collapseMargins(pendingMargins);
+      }
+    }
+
+    // Propagate collapsed margins upward
+    if (firstChildMarginTop !== null) {
+      box._collapsedTop = collapseMargins([box.margin.top, firstChildMarginTop]);
+    }
+    if (lastChildMarginBottom !== null) {
+      box._collapsedBottom = collapseMargins([box.margin.bottom, lastChildMarginBottom]);
+    }
+
+    // Check if this block itself is empty & self-collapsing (M11)
+    const isSelfCollapsing = !hasInFlowContent && !isBFC && !isRoot &&
+      box.border.top === 0 && box.border.bottom === 0 &&
+      box.padding.top === 0 && box.padding.bottom === 0 &&
+      (specH === null || specH === 0) &&
+      (resolveLength(st._minHeight, cbHeight, true) || 0) === 0;
+    if (isSelfCollapsing) {
+      box._selfCollapsing = true;
+      const allM = [box.margin.top, box.margin.bottom];
+      if (firstChildMarginTop !== null) allM.push(firstChildMarginTop);
+      if (lastChildMarginBottom !== null) allM.push(lastChildMarginBottom);
+      box._collapsedTop = collapseMargins(allM);
+      box._collapsedBottom = box._collapsedTop;
+    }
+
+    // Auto height calculation (M12: BFC root contains its floats; non-BFC block does NOT)
+    let autoContentH = Math.max(0, curY - box.contentY);
+    if (isBFC && !isRoot) {
+      const floatMax = floatCtx.maxBottom();
+      if (floatMax > box.contentY + autoContentH) {
+        autoContentH = floatMax - box.contentY;
+      }
+    }
+
+    const finalContentH = applyHeightConstraints(specH !== null ? specH : autoContentH, st, cbHeight, padV, borderV);
+    box.contentH = finalContentH;
+    box.h = finalContentH + padV + borderV;
+
+    // Relative positioning offset (M22): applied after flow so siblings aren't affected
+    if (st._position === 'relative') {
+      let rx = 0, ry = 0;
+      const l = resolveLength(st._left, cbWidth, true);
+      const r = resolveLength(st._right, cbWidth, true);
+      const t = resolveLength(st._top, cbHeight, true);
+      const b = resolveLength(st._bottom, cbHeight, true);
+      if (l !== null) rx = l;
+      else if (r !== null) rx = -r;
+      if (t !== null) ry = t;
+      else if (b !== null) ry = -b;
+      box.relOffsetX = rx;
+      box.relOffsetY = ry;
+      shiftBoxSubtree(box, rx, ry);
+    }
+
+    return box;
+  }
+
+  // ---- ABSOLUTE & FIXED POSITIONING (M23) ----
+  function layoutPositionedQueue() {
+    let idx = 0;
+    while (idx < positionedQueue.length) {
+      const item = positionedQueue[idx++];
+      const el = item.el;
+      const st = el.style;
+      const isFixed = st._position === 'fixed';
+      const cb = (isFixed || !item.posAncestor || item.posAncestor.isRoot)
+        ? { x: 0, y: 0, w: viewport.width, h: viewport.height }
+        : {
+            x: item.posAncestor.x + item.posAncestor.border.left,
+            y: item.posAncestor.y + item.posAncestor.border.top,
+            w: item.posAncestor.w - item.posAncestor.border.left - item.posAncestor.border.right,
+            h: item.posAncestor.h - item.posAncestor.border.top - item.posAncestor.border.bottom
+          };
+
+      const left = resolveLength(st._left, cb.w, true);
+      const right = resolveLength(st._right, cb.w, true);
+      const top = resolveLength(st._top, cb.h, true);
+      const bottom = resolveLength(st._bottom, cb.h, true);
+
+      const ml = st._margin.left.type === 'auto' ? 0 : (resolveLength(st._margin.left, cb.w, true) || 0);
+      const mr = st._margin.right.type === 'auto' ? 0 : (resolveLength(st._margin.right, cb.w, true) || 0);
+      const mt = st._margin.top.type === 'auto' ? 0 : (resolveLength(st._margin.top, cb.w, true) || 0);
+      const mb = st._margin.bottom.type === 'auto' ? 0 : (resolveLength(st._margin.bottom, cb.w, true) || 0);
+
+      let forceW = null;
+      let shrinkW = false;
+      if (st._width.type === 'auto') {
+        if (left !== null && right !== null) {
+          forceW = Math.max(0, cb.w - left - right - ml - mr);
+        } else {
+          shrinkW = true;
+        }
+      }
+
+      let forceH = null;
+      if (st._height.type === 'auto' && top !== null && bottom !== null) {
+        forceH = Math.max(0, cb.h - top - bottom - mt - mb);
+      }
+
+      const posBox = layoutElement(el, cb.w, cb.h, null, item.posAncestor, shrinkW, forceW, forceH);
+      posBox.parent = item.posAncestor || rootBox;
+
+      let targetX;
+      if (left !== null) targetX = cb.x + left + posBox.margin.left;
+      else if (right !== null) targetX = cb.x + cb.w - right - posBox.margin.right - posBox.w;
+      else targetX = item.staticX + posBox.margin.left;
+
+      let targetY;
+      if (top !== null) targetY = cb.y + top + posBox.margin.top;
+      else if (bottom !== null) targetY = cb.y + cb.h - bottom - posBox.margin.bottom - posBox.h;
+      else targetY = item.staticY + posBox.margin.top;
+
+      shiftBoxSubtree(posBox, targetX - posBox.x, targetY - posBox.y);
+      posBox.parent.children.push(posBox);
+    }
+  }
+
+  // Root layout
+  const htmlEl = doc.children.find((c) => c.type === 'element' && c.tag === 'html');
+  let rootBox = null;
+  if (htmlEl && htmlEl.style && htmlEl.style._display !== 'none') {
+    rootBox = layoutElement(htmlEl, viewport.width, viewport.height, null, null, false);
+    // Root html box is always at (0, 0) with width = viewport.width
+    shiftBoxSubtree(rootBox, -rootBox.x, -rootBox.y);
+    layoutPositionedQueue();
+  }
+
+  // Count stacking contexts (M24, M34)
+  function countSC(b) {
+    if (!b.isRoot && b.style && b.style._position !== 'static' && b.style._zIndex !== 'auto') {
+      stats.stackingContexts++;
+    }
+    for (const ch of b.children) countSC(ch);
+  }
+  if (rootBox) countSC(rootBox);
+
+  return { rootBox, elementBoxes, stats };
+}
+
+// ============================================================================
+// STAGE 5: PAINTER & STACKING ORDER (M24, M28, M29)
+// ============================================================================
+
+function createsStackingContext(box) {
+  if (box.isRoot) return true;
+  if (!box.style) return false;
+  return box.style._position !== 'static' && box.style._zIndex !== 'auto';
+}
+
+function getClipRect(box) {
+  if (!box.style) return null;
+  if (box.style._overflowX !== 'visible' || box.style._overflowY !== 'visible') {
+    return {
+      x: box.x + box.border.left,
+      y: box.y + box.border.top,
+      w: Math.max(0, box.w - box.border.left - box.border.right),
+      h: Math.max(0, box.h - box.border.top - box.border.bottom)
+    };
+  }
+  return null;
+}
+
+// Build Appendix E paint operations list (reused in reverse for hit-testing!)
+function buildPaintList(rootBox) {
+  const ops = [];
+
+  function paintStackingContext(scBox, inheritedClips) {
+    const negZ = [];
+    const blocks = [];
+    const floats = [];
+    const inlines = [];
+    const posZero = [];
+    const posPos = [];
+
+    function collect(box, clips, isScRoot) {
+      const myClip = getClipRect(box);
+      const childClips = myClip ? clips.concat([myClip]) : clips;
+
+      if (!isScRoot && createsStackingContext(box)) {
+        const z = box.style._zIndex;
+        if (z < 0) negZ.push({ box, clips });
+        else if (z > 0) posPos.push({ box, clips });
+        else posZero.push({ box, clips, isSC: true });
+        return;
+      }
+
+      if (!isScRoot && box.style && box.style._position !== 'static' && box.style._zIndex === 'auto') {
+        posZero.push({ box, clips, isSC: false });
+        return;
+      }
+
+      if (!isScRoot && box.style && box.style._float !== 'none') {
+        floats.push({ box, clips });
+        return;
+      }
+
+      if (!isScRoot && box.kind === 'inline') {
+        inlines.push({ box, clips });
+        return;
+      }
+
+      blocks.push({ box, clips });
+      if (box.lines && box.lines.length > 0) {
+        inlines.push({ box, clips: childClips, isLines: true });
+      }
+      for (const ch of box.children) {
+        collect(ch, childClips, false);
+      }
+    }
+
+    collect(scBox, inheritedClips, true);
+
+    // 1. Background & borders of the stacking context root itself
+    ops.push({ kind: 'box-bg', box: scBox, clips: inheritedClips });
+
+    // 2. Negative z-index stacking contexts (sorted ascending)
+    negZ.sort((a, b) => a.box.style._zIndex - b.box.style._zIndex);
+    for (const item of negZ) paintStackingContext(item.box, item.clips);
+
+    // 3. In-flow non-positioned block backgrounds & borders
+    for (const item of blocks) {
+      if (item.box !== scBox) {
+        ops.push({ kind: 'box-bg', box: item.box, clips: item.clips });
+      }
+    }
+
+    // 4. Non-positioned floats (painted as mini stacking context)
+    for (const item of floats) {
+      paintStackingContext(item.box, item.clips);
+    }
+
+    // 5. Inline boxes (backgrounds/borders) and line box text & list markers
+    for (const item of inlines) {
+      if (item.isLines) {
+        ops.push({ kind: 'lines', box: item.box, clips: item.clips });
+      } else {
+        ops.push({ kind: 'inline-bg', box: item.box, clips: item.clips });
+      }
+    }
+
+    // 6. Positioned z-index: 0 and auto in tree order
+    for (const item of posZero) {
+      paintStackingContext(item.box, item.clips);
+    }
+
+    // 7. Positive z-index stacking contexts (sorted ascending)
+    posPos.sort((a, b) => a.box.style._zIndex - b.box.style._zIndex);
+    for (const item of posPos) paintStackingContext(item.box, item.clips);
+  }
+
+  if (rootBox) paintStackingContext(rootBox, []);
+  return ops;
+}
+
+function drawBorderSide(ctx, side, box) {
+  const bw = box.border[side];
+  if (!bw || bw <= 0) return;
+  const st = box.style;
+  const bs = st._borderStyle[side];
+  if (bs === 'none' || bs === 'hidden') return;
+
+  let col = st._borderColor[side] || st._color;
+  // Simple inset/outset shading
+  if (bs === 'inset' || bs === 'outset') {
+    const dark = (bs === 'inset' && (side === 'top' || side === 'left')) ||
+                 (bs === 'outset' && (side === 'bottom' || side === 'right'));
+    col = dark
+      ? [Math.round(col[0] * 0.6), Math.round(col[1] * 0.6), Math.round(col[2] * 0.6), col[3]]
+      : [Math.min(255, Math.round(col[0] * 1.2 + 40)), Math.min(255, Math.round(col[1] * 1.2 + 40)), Math.min(255, Math.round(col[2] * 1.2 + 40)), col[3]];
+  }
+
+  ctx.save();
+  ctx.fillStyle = formatColor(col);
+  ctx.strokeStyle = formatColor(col);
+
+  if (bs === 'dashed' || bs === 'dotted') {
+    ctx.lineWidth = bw;
+    ctx.setLineDash(bs === 'dashed' ? [bw * 3, bw * 2] : [bw, bw]);
+    ctx.beginPath();
+    if (side === 'top') { ctx.moveTo(box.x, box.y + bw / 2); ctx.lineTo(box.x + box.w, box.y + bw / 2); }
+    else if (side === 'bottom') { ctx.moveTo(box.x, box.y + box.h - bw / 2); ctx.lineTo(box.x + box.w, box.y + box.h - bw / 2); }
+    else if (side === 'left') { ctx.moveTo(box.x + bw / 2, box.y); ctx.lineTo(box.x + bw / 2, box.y + box.h); }
+    else if (side === 'right') { ctx.moveTo(box.x + box.w - bw / 2, box.y); ctx.lineTo(box.x + box.w - bw / 2, box.y + box.h); }
+    ctx.stroke();
+  } else {
+    if (side === 'top') ctx.fillRect(box.x, box.y, box.w, bw);
+    else if (side === 'bottom') ctx.fillRect(box.x, box.y + box.h - bw, box.w, bw);
+    else if (side === 'left') ctx.fillRect(box.x, box.y, bw, box.h);
+    else if (side === 'right') ctx.fillRect(box.x + box.w - bw, box.y, bw, box.h);
+  }
+  ctx.restore();
+}
+
+function drawTextWithSpacing(ctx, text, x, y, style) {
+  const ls = style._letterSpacing || 0;
+  const ws = style._wordSpacing || 0;
+  if (ls === 0 && ws === 0) {
+    ctx.fillText(text, x, y);
+    return;
+  }
+  let curX = x;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    ctx.fillText(ch, curX, y);
+    curX += ctx.measureText(ch).width + ls + (ch === ' ' ? ws : 0);
+  }
+}
+
+function paintDocument(canvas, rootBox, viewport, dpr) {
+  const scale = dpr || 1;
+  canvas.width = Math.round(viewport.width * scale);
+  canvas.height = Math.round(viewport.height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  // Canvas root background propagation (M29): html background -> else body background -> else white
+  let canvasBg = [255, 255, 255, 1];
+  let propagatedFrom = null;
+  if (rootBox && rootBox.style && rootBox.style._bgColor[3] > 0) {
+    canvasBg = rootBox.style._bgColor;
+    propagatedFrom = rootBox;
+  } else if (rootBox) {
+    const bodyBox = rootBox.children.find((c) => c.node && c.node.tag === 'body');
+    if (bodyBox && bodyBox.style && bodyBox.style._bgColor[3] > 0) {
+      canvasBg = bodyBox.style._bgColor;
+      propagatedFrom = bodyBox;
+    }
+  }
+  ctx.fillStyle = formatColor(canvasBg);
+  ctx.fillRect(0, 0, viewport.width, viewport.height);
+
+  const ops = buildPaintList(rootBox);
+
+  for (const op of ops) {
+    const box = op.box;
+    if (box.style && box.style._visibility === 'hidden') continue;
+
+    ctx.save();
+    for (const c of op.clips) {
+      ctx.beginPath();
+      ctx.rect(c.x, c.y, c.w, c.h);
+      ctx.clip();
+    }
+
+    if (op.kind === 'box-bg') {
+      const bg = box.style ? box.style._bgColor : null;
+      if (bg && bg[3] > 0 && box !== propagatedFrom && box.w > 0 && box.h > 0) {
+        ctx.fillStyle = formatColor(bg);
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+      }
+      if (box.style && box.w > 0 && box.h > 0) {
+        drawBorderSide(ctx, 'top', box);
+        drawBorderSide(ctx, 'right', box);
+        drawBorderSide(ctx, 'bottom', box);
+        drawBorderSide(ctx, 'left', box);
+      }
+      if (box.listMarker) {
+        ctx.font = makeCanvasFont(box.style);
+        ctx.fillStyle = formatColor(box.style._color);
+        ctx.textBaseline = 'alphabetic';
+        const m = getFontMetrics(box.style);
+        const lh = getComputedLineHeightPx(box.style);
+        const baselineY = box.lines.length > 0
+          ? box.lines[0].baseline
+          : (box.contentY + (lh - m.contentHeight) / 2 + m.ascent);
+        const mw = ctx.measureText(box.listMarker).width;
+        ctx.fillText(box.listMarker, box.contentX - mw - 6, baselineY);
+      }
+    } else if (op.kind === 'inline-bg') {
+      const bg = box.style ? box.style._bgColor : null;
+      if (bg && bg[3] > 0) {
+        ctx.fillStyle = formatColor(bg);
+        for (const f of box.fragments) {
+          ctx.fillRect(f.x, f.y, f.w, f.h);
+        }
+      }
+    } else if (op.kind === 'lines') {
+      ctx.textBaseline = 'alphabetic';
+      for (const ln of box.lines) {
+        for (const item of ln.items) {
+          if (item.kind === 'text') {
+            if (item.style._visibility === 'hidden') continue;
+            ctx.font = makeCanvasFont(item.style);
+            ctx.fillStyle = formatColor(item.style._color);
+            drawTextWithSpacing(ctx, item.text, item.x, item.y, item.style);
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+  return ops;
+}
+
+// ============================================================================
+// STAGE 6: HIT-TESTING (M32, §3.5)
+// ============================================================================
+
+function pointInRect(px, py, r) {
+  return px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h;
+}
+
+function nearestIdAncestor(node) {
+  let cur = node;
+  while (cur) {
+    if (cur.type === 'element' && cur.id) return cur.id;
+    cur = cur.parent;
+  }
+  return null;
+}
+
+function hitTestPoint(ops, px, py) {
+  // Reverse Appendix E paint order: topmost painted element wins
+  for (let i = ops.length - 1; i >= 0; i--) {
+    const op = ops[i];
+    let clipped = false;
+    for (const c of op.clips) {
+      if (!pointInRect(px, py, c)) { clipped = true; break; }
+    }
+    if (clipped) continue;
+
+    if (op.kind === 'lines') {
+      const lines = op.box.lines;
+      for (let li = lines.length - 1; li >= 0; li--) {
+        const items = lines[li].items;
+        for (let ii = items.length - 1; ii >= 0; ii--) {
+          const it = items[ii];
+          if (px >= it.x && px < it.x + it.w && py >= it.top && py < it.top + it.h) {
+            if (it.inlines && it.inlines.length > 0) {
+              return it.inlines[it.inlines.length - 1].node;
+            }
+            return op.box.node;
+          }
+        }
+      }
+    } else if (op.kind === 'inline-bg') {
+      for (const f of op.box.fragments) {
+        if (pointInRect(px, py, f)) return op.box.node;
+      }
+    } else if (op.kind === 'box-bg') {
+      const b = op.box;
+      if (b.node && b.w > 0 && b.h > 0 && pointInRect(px, py, b)) {
+        return b.node;
+      }
+    }
+  }
+  return null;
+}
+
+// ============================================================================
+// PIPELINE RUNNER
+// ============================================================================
+
+function runPipeline(html, viewport, extraCss) {
+  const t0 = performance.now();
+  const doc = parseHTML(html);
+
+  // Collect <style> blocks in document order (M2)
+  let authorCss = extraCss ? (extraCss + '\n') : '';
+  function collectStyles(node) {
+    if (node.type === 'element' && node.tag === 'style') {
+      for (const ch of node.children) {
+        if (ch.type === 'text') authorCss += ch.text + '\n';
+      }
+      return;
+    }
+    for (const ch of node.children) collectStyles(ch);
+  }
+  collectStyles(doc);
+
+  const authorRules = parseCSS(authorCss, 1);
+  cascadeDocument(doc, authorRules, viewport);
+  const { rootBox, elementBoxes, stats } = layoutDocument(doc, viewport);
+  const ops = buildPaintList(rootBox);
+  const ms = performance.now() - t0;
+
+  return { doc, rootBox, elementBoxes, ops, stats, ms };
+}
+
+function collectIdElements(doc) {
+  const map = new Map();
+  function walk(node) {
+    if (node.type === 'element' && node.id && !map.has(node.id)) {
+      map.set(node.id, node);
+    }
+    for (const ch of node.children) walk(ch);
+  }
+  walk(doc);
+  return map;
+}
+
+// ============================================================================
+// CONTRACT API (window.__UMBRA__, §3)
+// Zero forbidden DOM calls during contract execution (§3.1)
+// ============================================================================
+
+window.__UMBRA__ = {
+  layout(html, opts) {
+    const vp = { width: (opts && opts.width) || 800, height: (opts && opts.height) || 600 };
+    const { doc, elementBoxes } = runPipeline(html, vp, '');
+    const idEls = collectIdElements(doc);
+    const out = {};
+    for (const [id, el] of idEls.entries()) {
+      const box = elementBoxes.get(el);
+      if (!box) out[id] = null;
+      else out[id] = [box.x, box.y, box.w, box.h];
+    }
+    return out;
+  },
+
+  paint(html, opts) {
+    const vp = { width: (opts && opts.width) || 800, height: (opts && opts.height) || 600 };
+    const { rootBox } = runPipeline(html, vp, '');
+    const offscreen = document.createElement('canvas');
+    paintDocument(offscreen, rootBox, vp, 1);
+    return offscreen.toDataURL('image/png');
+  },
+
+  computed(html, opts, ids, props) {
+    const vp = { width: (opts && opts.width) || 800, height: (opts && opts.height) || 600 };
+    const { doc } = runPipeline(html, vp, '');
+    const idEls = collectIdElements(doc);
+    const out = {};
+    for (const id of ids) {
+      const el = idEls.get(id);
+      if (!el) continue;
+      out[id] = {};
+      for (const prop of props) {
+        out[id][prop] = serializeComputedProp(el, prop);
+      }
+    }
+    return out;
+  },
+
+  hit(html, opts, points) {
+    const vp = { width: (opts && opts.width) || 800, height: (opts && opts.height) || 600 };
+    const { ops } = runPipeline(html, vp, '');
+    return points.map(([px, py]) => {
+      const hitEl = hitTestPoint(ops, px, py);
+      return nearestIdAncestor(hitEl);
+    });
+  },
+
+  renderSelf() {
+    const selfHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const { doc, stats, ms } = runPipeline(selfHtml, { width: 800, height: 600 }, '');
+    return {
+      boxes: stats.boxes,
+      nodes: doc._nodeCount,
+      ms: Math.round(ms * 100) / 100
+    };
+  }
+};
+
+// ============================================================================
+// INTERACTIVE UI (M30 - M37)
+// ============================================================================
+
+const EXAMPLES = [
+  {
+    name: '1. Box Model & Auto Margins',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 16px/20px Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+  .card { width: 320px; margin: 24px auto; padding: 16px; border: 3px solid #3b82f6; background: #fff; box-sizing: border-box; }
+  .inner { width: 50%; padding: 8px; background: rgba(59,130,246,0.2); }
+</style></head><body>
+  <div id="card" class="card"><div id="inner" class="inner">Centered border-box card</div></div>
+</body></html>`
+  },
+  {
+    name: '2. Cascade & Structural Selectors',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 15px/22px Arial, sans-serif; background: #fff; }
+  li { padding: 4px 8px; background: #e2e8f0; margin-bottom: 4px; }
+  li:nth-child(odd) { background: #dbeafe; }
+  li:first-child { font-weight: bold; }
+  li:not(.skip) { border-left: 4px solid #2563eb; }
+</style></head><body>
+  <ul id="list"><li id="i1">First item</li><li id="i2" class="skip">Second (skipped)</li><li id="i3">Third item</li><li id="i4">Fourth item</li></ul>
+</body></html>`
+  },
+  {
+    name: '3. HTML Defaults (Headings, Lists, HR)',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 16px/normal Arial, sans-serif; background: #fff; color: #111; }
+</style></head><body>
+  <h1 id="h1">Umbra Heading 1</h1>
+  <h2 id="h2">Subheading 2</h2>
+  <p id="p1">A standard paragraph with <b>bold</b> and <em>italic</em> text.</p>
+  <hr id="rule">
+  <blockquote id="bq">Blockquote indented 40px on both sides.</blockquote>
+  <ol id="ol"><li>First ordered item</li><li>Second ordered item</li></ol>
+</body></html>`
+  },
+  {
+    name: '4. Margin Collapsing',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 16px/20px Arial, sans-serif; background: #fff; }
+  .box { margin: 24px 0; padding: 8px; background: rgba(16,185,129,0.25); }
+  #neg { margin-top: -10px; background: rgba(239,68,68,0.25); }
+</style></head><body>
+  <div id="b1" class="box">First box (margin 24px)</div>
+  <div id="b2" class="box">Second box (collapses to 24px)</div>
+  <div id="neg" class="box">Negative top margin (-10px -> 14px gap)</div>
+</body></html>`
+  },
+  {
+    name: '5. Floats & Text Wrapping',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 16px/22px Arial, sans-serif; background: #fff; }
+  #fl { float: left; width: 120px; height: 70px; margin: 0 12px 8px 0; background: #93c5fd; }
+  #fr { float: right; width: 90px; height: 50px; margin: 0 0 8px 12px; background: #fca5a5; }
+  #clr { clear: both; padding: 8px; background: #dcfce7; }
+</style></head><body>
+  <div id="fl">Left float</div>
+  <div id="fr">Right float</div>
+  <p id="txt">Text wraps neatly between the left and right floats, then expands to full width once it clears below them.</p>
+  <div id="clr">Cleared below both floats</div>
+</body></html>`
+  },
+  {
+    name: '6. Inline Boxes & Line Height',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 16px/24px Arial, sans-serif; background: #fff; }
+  .pill { display: inline-block; padding: 4px 10px; margin: 4px; background: #fde68a; vertical-align: middle; }
+  .hi { background: rgba(99,102,241,0.3); }
+</style></head><body>
+  <p id="p">Inline <span id="sp" class="hi">highlighted span</span> next to <span id="ib1" class="pill">Chip A</span><span id="ib2" class="pill">Chip B</span>.</p>
+</body></html>`
+  },
+  {
+    name: '7. Text Spacing & Alignment',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 16px/22px Arial, sans-serif; background: #fff; }
+  #ls { letter-spacing: 3px; background: #e0e7ff; display: inline-block; padding: 4px; }
+  #ws { word-spacing: 14px; background: #fce7f3; display: inline-block; padding: 4px; margin-top: 8px; }
+  #ind { text-indent: 36px; text-align: center; width: 320px; margin-top: 12px; background: #f1f5f9; }
+</style></head><body>
+  <div><span id="ls">TRACKED LETTERS</span></div>
+  <div><span id="ws">WIDE WORD SPACING</span></div>
+  <div id="ind">Centered paragraph with a 36px first-line indent that wraps onto a second line.</div>
+</body></html>`
+  },
+  {
+    name: '8. Positioning & Z-Index',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 15px/20px Arial, sans-serif; background: #fff; }
+  #stage { position: relative; width: 360px; height: 180px; background: #f1f5f9; border: 1px solid #94a3b8; }
+  #z1 { position: absolute; top: 24px; left: 24px; width: 120px; height: 90px; background: rgba(59,130,246,0.8); z-index: 2; color: #fff; padding: 6px; }
+  #z2 { position: absolute; top: 54px; left: 74px; width: 120px; height: 90px; background: rgba(239,68,68,0.8); z-index: 1; color: #fff; padding: 6px; }
+  #rel { position: relative; left: 20px; top: 10px; background: #bbf7d0; width: 200px; padding: 4px; }
+</style></head><body>
+  <div id="stage"><div id="z1">z-index: 2</div><div id="z2">z-index: 1</div></div>
+  <div id="rel">Relative offset (+20, +10)</div>
+</body></html>`
+  },
+  {
+    name: '9. Flexbox Dashboard Row',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 15px/20px Arial, sans-serif; background: #fff; }
+  #row { display: flex; gap: 12px; width: 520px; padding: 12px; background: #f1f5f9; }
+  #a { flex: 1; height: 60px; background: #93c5fd; padding: 8px; }
+  #b { flex: 2; height: 60px; background: #a7f3d0; padding: 8px; }
+  #c { flex: 0 0 100px; height: 60px; background: #fcd34d; padding: 8px; }
+</style></head><body>
+  <div id="row"><div id="a">flex: 1</div><div id="b">flex: 2</div><div id="c">100px</div></div>
+</body></html>`
+  },
+  {
+    name: '10. CSS Grid Layout',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 14px/20px Arial, sans-serif; background: #fff; }
+  #grid { display: grid; grid-template-columns: 1fr 2fr 1fr; grid-auto-rows: 48px; gap: 8px; width: 480px; }
+  #grid > div { background: #c7d2fe; padding: 6px; }
+  #hero { grid-column: 1 / 3; background: #818cf8; color: #fff; }
+</style></head><body>
+  <div id="grid"><div id="hero">Span 1 / 3</div><div id="g2">Col 3</div><div id="g3">Row 2 A</div><div id="g4">Row 2 B</div><div id="g5">Row 2 C</div></div>
+</body></html>`
+  },
+  {
+    name: '11. Tables (Auto & Fixed)',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 15px/20px Arial, sans-serif; background: #fff; }
+  table { border-collapse: collapse; width: 420px; margin-bottom: 16px; }
+  th, td { border: 1px solid #475569; padding: 6px 10px; }
+  th { background: #e2e8f0; }
+</style></head><body>
+  <table id="tbl"><tr><th>Stage</th><th>Role</th></tr><tr><td>Parse</td><td>HTML &amp; CSS to trees</td></tr><tr><td>Layout</td><td>Boxes &amp; lines</td></tr></table>
+</body></html>`
+  },
+  {
+    name: '12. Overflow & BFC Float Containment',
+    html: `<!DOCTYPE html><html><head><style>
+  html { font: 15px/20px Arial, sans-serif; background: #fff; }
+  #clip { width: 220px; height: 42px; overflow: hidden; border: 2px solid #0f172a; padding: 4px; background: #fef9c3; }
+  #bfc { overflow: hidden; width: 320px; margin-top: 12px; background: #dbeafe; padding: 8px; }
+  #bf { float: left; width: 90px; height: 60px; background: #3b82f6; }
+</style></head><body>
+  <div id="clip">This text overflows the 42px box and is clipped cleanly to the padding edge without shrinking its layout box.</div>
+  <div id="bfc"><div id="bf"></div></div>
+</body></html>`
+  },
+  {
+    name: '13. CSS Custom Properties & calc()',
+    html: `<!DOCTYPE html><html><head><style>
+  :root { --accent: #6366f1; --pad: 12px; }
+  html { font: 16px/20px Arial, sans-serif; background: #fff; }
+  #calcbox { width: calc(50% - 40px); padding: var(--pad); background: var(--accent); color: #fff; margin-top: var(--missing, 16px); }
+</style></head><body>
+  <div id="calcbox">width: calc(50% - 40px), fallback margin 16px</div>
+</body></html>`
+  }
+];
+
+const COMPUTED_14 = [
+  'display', 'position', 'float', 'color', 'background-color', 'font-size',
+  'font-weight', 'text-align', 'margin-top', 'margin-left', 'padding-top',
+  'padding-left', 'border-top-width', 'white-space'
+];
+
+const uiState = {
+  lastResult: null,
+  viewportWidth: 800,
+  viewportHeight: 600,
+  inspectMode: false,
+  selectedNode: null
+};
+
+const htmlInput = document.getElementById('html-input');
+const cssInput = document.getElementById('css-input');
+const canvas = document.getElementById('umbra-canvas');
+const inspectBar = document.getElementById('inspect-bar');
+const btnRender = document.getElementById('btn-render');
+const btnRenderSelf = document.getElementById('btn-render-self');
+const btnInspect = document.getElementById('btn-inspect');
+const vpSelect = document.getElementById('viewport-select');
+const exSelect = document.getElementById('example-select');
+
+for (let i = 0; i < EXAMPLES.length; i++) {
+  const opt = document.createElement('option');
+  opt.value = String(i);
+  opt.textContent = EXAMPLES[i].name;
+  exSelect.appendChild(opt);
+}
+htmlInput.value = EXAMPLES[0].html;
+
+function getViewportSize() {
+  const v = vpSelect.value;
+  if (v === 'responsive') {
+    const panel = document.getElementById('panel-rendered');
+    const w = Math.max(320, Math.floor((panel.clientWidth || 828) - 32));
+    return { width: w, height: 600 };
+  }
+  return { width: parseInt(v, 10) || 800, height: 600 };
+}
+
+function updateStats(res, dpr) {
+  document.getElementById('stat-ms').textContent = res.ms.toFixed(2);
+  document.getElementById('stat-dpr').textContent = String(dpr);
+  document.getElementById('stat-nodes').textContent = String(res.doc._nodeCount);
+  document.getElementById('stat-boxes').textContent = String(res.stats.boxes);
+  document.getElementById('stat-lines').textContent = String(res.stats.lines);
+  document.getElementById('stat-sc').textContent = String(res.stats.stackingContexts);
+}
+
+function renderDomTree(doc) {
+  const container = document.getElementById('dom-tree');
+  container.innerHTML = '';
+  function build(node, depth) {
+    if (node.type === 'text') {
+      const t = node.text.trim();
+      if (!t) return;
+      const div = document.createElement('div');
+      div.className = 'tree-node';
+      div.style.paddingLeft = (depth * 14) + 'px';
+      div.style.color = '#939bb0';
+      div.textContent = JSON.stringify(t.length > 60 ? t.slice(0, 60) + '…' : t);
+      container.appendChild(div);
+      return;
+    }
+    const div = document.createElement('div');
+    div.className = 'tree-node' + (node === uiState.selectedNode ? ' selected' : '');
+    div.style.paddingLeft = (depth * 14) + 'px';
+    let label = node.type === 'document' ? '#document' : `<${node.tag}`;
+    if (node.id) label += `#${node.id}`;
+    if (node.classes && node.classes.length) label += '.' + node.classes.join('.');
+    if (node.type === 'element') label += '>';
+    div.textContent = label;
+    if (node.type === 'element') {
+      div.addEventListener('click', () => selectNode(node));
+    }
+    container.appendChild(div);
+    for (const ch of node.children) build(ch, depth + 1);
+  }
+  build(doc, 0);
+}
+
+function renderBoxesTree(rootBox) {
+  const container = document.getElementById('boxes-tree');
+  container.innerHTML = '';
+  function build(box, depth) {
+    const div = document.createElement('div');
+    div.className = 'tree-node';
+    div.style.paddingLeft = (depth * 14) + 'px';
+    const tag = box.node ? (box.node.tag + (box.node.id ? '#' + box.node.id : '')) : '(anon)';
+    const rect = `[${box.x.toFixed(1)}, ${box.y.toFixed(1)}, ${box.w.toFixed(1)}, ${box.h.toFixed(1)}]`;
+    div.textContent = `${box.kind} <${tag}> ${rect}`;
+    if (box.node) div.addEventListener('click', () => selectNode(box.node));
+    container.appendChild(div);
+    for (const ch of box.children) build(ch, depth + 1);
+  }
+  if (rootBox) build(rootBox, 0);
+}
+
+function renderComputedPanel(node) {
+  const header = document.getElementById('computed-header');
+  const tbody = document.getElementById('computed-tbody');
+  tbody.innerHTML = '';
+  if (!node || !node.style) {
+    header.textContent = 'Select an element from Inspect or the DOM tree.';
+    return;
+  }
+  header.textContent = `Computed styles for <${node.tag}${node.id ? '#' + node.id : ''}>`;
+  for (const prop of COMPUTED_14) {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    const td2 = document.createElement('td');
+    td1.textContent = prop;
+    td2.textContent = serializeComputedProp(node, prop);
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tbody.appendChild(tr);
+  }
+}
+
+function drawInspectOverlay() {
+  if (!uiState.lastResult) return;
+  const vp = { width: uiState.viewportWidth, height: uiState.viewportHeight };
+  const dpr = window.devicePixelRatio || 1;
+  paintDocument(canvas, uiState.lastResult.rootBox, vp, dpr);
+  canvas.style.width = vp.width + 'px';
+  canvas.style.height = vp.height + 'px';
+
+  if (uiState.selectedNode) {
+    const box = uiState.lastResult.elementBoxes.get(uiState.selectedNode);
+    if (box) {
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.strokeStyle = '#ff3b30';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(box.x + 1, box.y + 1, Math.max(0, box.w - 2), Math.max(0, box.h - 2));
+      ctx.fillStyle = 'rgba(255, 59, 48, 0.12)';
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      ctx.restore();
+    }
+  }
+}
+
+function selectNode(node) {
+  uiState.selectedNode = node;
+  if (uiState.lastResult && node) {
+    const box = uiState.lastResult.elementBoxes.get(node);
+    const rectStr = box ? `[${box.x.toFixed(1)}, ${box.y.toFixed(1)}, ${box.w.toFixed(1)}, ${box.h.toFixed(1)}]` : 'null';
+    inspectBar.innerHTML = `Selected: <strong>&lt;${node.tag}${node.id ? '#' + node.id : ''}&gt;</strong> &nbsp; border-box: <strong>${rectStr}</strong>`;
+    renderDomTree(uiState.lastResult.doc);
+    renderComputedPanel(node);
+    drawInspectOverlay();
+  }
+}
+
+function doRender(sourceHtml, extraCss) {
+  const vp = getViewportSize();
+  uiState.viewportWidth = vp.width;
+  uiState.viewportHeight = vp.height;
+  const dpr = window.devicePixelRatio || 1;
+  const res = runPipeline(sourceHtml, vp, extraCss || '');
+  uiState.lastResult = res;
+  uiState.selectedNode = null;
+  paintDocument(canvas, res.rootBox, vp, dpr);
+  canvas.style.width = vp.width + 'px';
+  canvas.style.height = vp.height + 'px';
+  updateStats(res, dpr);
+  renderDomTree(res.doc);
+  renderBoxesTree(res.rootBox);
+  renderComputedPanel(null);
+}
+
+btnRender.addEventListener('click', () => doRender(htmlInput.value, cssInput.value));
+
+btnRenderSelf.addEventListener('click', () => {
+  const selfHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  doRender(selfHtml, '');
+});
+
+btnInspect.addEventListener('click', () => {
+  uiState.inspectMode = !uiState.inspectMode;
+  btnInspect.classList.toggle('active', uiState.inspectMode);
+  canvas.classList.toggle('inspecting', uiState.inspectMode);
+});
+
+canvas.addEventListener('click', (e) => {
+  if (!uiState.inspectMode || !uiState.lastResult) return;
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  const hitEl = hitTestPoint(uiState.lastResult.ops, px, py);
+  const idStr = nearestIdAncestor(hitEl);
+  let target = hitEl;
+  if (idStr) {
+    const idMap = collectIdElements(uiState.lastResult.doc);
+    if (idMap.has(idStr)) target = idMap.get(idStr);
+  }
+  if (target) {
+    selectNode(target);
+  } else {
+    inspectBar.textContent = `No element at (${px.toFixed(1)}, ${py.toFixed(1)})`;
+  }
+});
+
+vpSelect.addEventListener('change', () => doRender(htmlInput.value, cssInput.value));
+exSelect.addEventListener('change', () => {
+  const idx = parseInt(exSelect.value, 10) || 0;
+  htmlInput.value = EXAMPLES[idx].html;
+  doRender(htmlInput.value, cssInput.value);
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    doRender(htmlInput.value, cssInput.value);
+  }
+});
+
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Initial render on load
+doRender(htmlInput.value, cssInput.value);
+
+})();
+</script>
+</body>
+</html>
