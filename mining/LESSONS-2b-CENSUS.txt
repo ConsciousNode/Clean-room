@@ -1,0 +1,30 @@
+rows 328: defects 238, notes 61, containers/directives 29
+whose (defects): builder 216, shared 11, spec 8, auditor 3
+keyword classifier contained the hand primary class on 112/238 defects (47%)
+
+class      primary  any-mention
+  WEAK-TEST     49     58
+  BUG           45     51
+  OVERCLAIM     21     46
+  DOC           23     25
+  REPRO         17     20
+  RIGGED        17     18
+  THIN          14     15
+  ENV            8     11
+  HARDCODE       5     10
+  SPEC           9     10
+  STUB           9      9
+  RULE           7      9
+  DESIGN         7      7
+  STATS          2      6
+  LEAK           3      4
+  PROV           2      2
+
+Notes (Kehai, 2026-12-08 ~21:30)
+- One rater so far (me, the dirty room). A blind second reading of 40 rows is in mining/2b/BLIND-SAMPLE.md;
+  agreement will be reported here whatever it is.
+- The phase-2 keyword classes contained my primary class on only 47% of defects. The phase-2 "~16/20 sensible"
+  eyeball was too generous. Phase-2 class counts should not be used for weighting; these are the ones to use.
+- Headline: WEAK-TEST is the largest class (tests and positive controls that can't fail, test the wrong thing,
+  or miss coverage), then BUG, then DOC/OVERCLAIM. Hangs never appear as a defect class at all.
+- 22 of 238 defects (9%) are ours in whole or part (spec 8, shared 11, auditor 3).
