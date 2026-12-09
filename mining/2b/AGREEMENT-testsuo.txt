@@ -1,0 +1,15 @@
+rows 40
+primary class agrees: 31/40 (78%)
+any class overlaps: 35/40 (88%)
+Cohen's kappa (primary): 0.73   (chance agreement 17%)
+whose agrees: 38/40
+primary disagreements:
+  15: Kehai DOC | Testsuo WEAK-TEST;DOC
+  35: Kehai DESIGN | Testsuo BUG;ENV
+  47: Kehai DESIGN | Testsuo BUG
+  112: Kehai DOC | Testsuo REPRO;HARDCODE
+  173: Kehai OVERCLAIM | Testsuo LEAK;OVERCLAIM
+  208: Kehai HARDCODE | Testsuo BUG;STUB
+  211: Kehai ENV;HARDCODE | Testsuo WEAK-TEST;ENV
+  285: Kehai RULE;OVERCLAIM | Testsuo WEAK-TEST;OVERCLAIM
+  289: Kehai SPEC | Testsuo OVERCLAIM

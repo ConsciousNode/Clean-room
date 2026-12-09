@@ -28,3 +28,20 @@ Notes (Kehai, 2026-12-08 ~21:30)
 - Headline: WEAK-TEST is the largest class (tests and positive controls that can't fail, test the wrong thing,
   or miss coverage), then BUG, then DOC/OVERCLAIM. Hangs never appear as a defect class at all.
 - 22 of 238 defects (9%) are ours in whole or part (spec 8, shared 11, auditor 3).
+
+Second rater (Testsuo, blind, 2026-12-08 20:48; tools/agreement.py → mining/2b/AGREEMENT-testsuo.txt)
+- Primary class agrees on 31/40 (78%); some class overlaps on 35/40 (88%); Cohen's kappa 0.73 (chance 17%);
+  whose agrees on 38/40. The vocabulary holds.
+- The 9 disagreements cluster on three boundaries, which become rules for labelling:
+  1. **Effect over mechanism** (Testsuo's note on row 208): classify by what goes wrong for the user or the
+     test, not by how. A fixed timer that misbehaves is BUG first; HARDCODE/STUB second. (rows 208, 112, 211)
+  2. **DESIGN is not a separate failure** when it makes the build fail its spec: it's BUG with a design cause.
+     DESIGN stays only for limits stated as laws and for risks. (rows 35, 47)
+  3. **A test that checks the wrong thing outranks the doc that mislabels it**: WEAK-TEST before DOC/RULE when
+     the test is what's wrong. (rows 15, 285)
+- Testsuo also flagged that "whose" is builder on 39/40 of the sample: that's the rows' framing as much as the
+  builds (audits are written about deliveries). The outside sources, where Ren found two spec-side D rows in
+  MAXWELL-SPICE, are a check on that.
+
+Outside sources (Ren, 2026-12-08): mining/OUTSIDE-LESSONS.csv, 87 rows (51 D, 27 W = rules that worked, 9 N);
+the private commission's rows are kept out of this repo.

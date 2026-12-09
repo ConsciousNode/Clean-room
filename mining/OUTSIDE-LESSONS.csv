@@ -1,0 +1,79 @@
+project,source,finding,classes,whose,kind
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,"Whole brief honoured: no external references, no console errors in the playtest",NOTE,builder,W
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,"Six species play mechanically differently, not reskins; each has a real campaign",NOTE,builder,W
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Natural vs Fantasy is a genuine rules fork rather than a cosmetic toggle,NOTE,builder,W
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,In-game five-check self-verification suite replicated 5/5 on the bench; gear physics matched (0.95 vs 0.96),NOTE,builder,W
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Falling ants overshoot terminal velocity by 30-58% (Bullet ant 25.22 u/s against a <25 u/s framing),BUG,builder,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,"Built-in check #2 verifies the terminal-velocity formula, not a falling ant, so it passed while the game overshot",WEAK-TEST;BUG,builder,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Campaign stages are not gated; any stage can be opened out of order (may be intended),BUG;DESIGN,shared,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Demo ants on the menu screen dwindle away over time,BUG,builder,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Online play: guest starting early soft-locks the match with no message,BUG,builder,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Physics keeps simulating behind the result modal,BUG,builder,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,HUD buttons keep keyboard focus so Space re-triggers them; fix is blur() or a keydown guard,BUG,builder,D
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Dead code left in the shipped file,DOC,builder,N
+Ant Colosseum,Ant Colosseum Feedback for Neon.md,Doc is headed as Testsuo's bench report though the mailbox ask calls it Kham's own playtest; provenance worth one line in the template,PROV,shared,N
+MAXWELL-SPICE,Report (1).md; results.jsonl.txt (v9),Report says routed 100/100 (100%) while DRC on the same boards shows 25 clearance violations: routed was not clean,OVERCLAIM;BUG,builder,D
+MAXWELL-SPICE,Report (1).md; results.jsonl.txt (v9),4000 ms wall-clock cap overran to 5136 ms; wall-clock caps also make runs non-reproducible across machines,REPRO;BUG,builder,D
+MAXWELL-SPICE,Report (1).md; results.jsonl.txt (v9),T7 is missing from the numbered suite with no mention,DOC;WEAK-TEST,builder,D
+MAXWELL-SPICE,Report (1).md (v9),"Worker latency (T9) only protocol-checked in Node, and pad-to-segment clearance not checked post-route; both disclosed",NOTE,builder,N
+MAXWELL-SPICE,V10 ask (v9 to v10),Our v10 ask changed 'routed' to mean clean under an independent DRC; the 100% overclaim could not recur,SPEC,spec,W
+MAXWELL-SPICE,Report (2).md; results.jsonl (1).txt (v10),Claims 1000/3000-component boards finish pass 1 and enter rip-up inside the cap; 3000c rows show passes=1 and pass log 0/0/3000,OVERCLAIM,builder,D
+MAXWELL-SPICE,Report (2).md; results.jsonl (1).txt (v10),Cap-interrupted pass logged as 0 clean / 1000 unrouted while the final board holds 315 clean nets,BUG;DOC,builder,D
+MAXWELL-SPICE,Report (2).md (v10),Limitations name only 3000c as hitting the cap; all six 1000/3000 rows did,OVERCLAIM;DOC,builder,D
+MAXWELL-SPICE,Report (2).md; results.jsonl (1).txt (v10),"Strict cap now held (max 3985 ms, T13)",NOTE,builder,W
+MAXWELL-SPICE,Report (3).md (v11),"'What changed from v9' section copied verbatim from v10 (still says 4,000 ms cap); v11's real changes not listed",DOC,builder,D
+MAXWELL-SPICE,Report (3).md; results.jsonl (2).txt (v11),Rip-up claim repeated though every 1000/3000 row ran one pass and was cut off,OVERCLAIM,builder,D
+MAXWELL-SPICE,Report (3).md; results.jsonl (2).txt (v11),"180,000-expansion work budget so tight every row stopped on it: 100c/2L clean 89 to 36, 1000c/2L 315 to 28; regression not disclosed",OVERCLAIM;HARDCODE;DESIGN,builder,D
+MAXWELL-SPICE,Report (3).md (v11),"Limitations still describe the old 4,000 ms cap",DOC,builder,D
+MAXWELL-SPICE,results.jsonl (2).txt (v11),Router conflict count 0 on rows the DRC finds 700-900 clearance errors,BUG,builder,D
+MAXWELL-SPICE,Report (3).md; results.jsonl (2).txt (v11),Deterministic work budget replaces wall clock (T18) and cut-off passes logged honestly (T19),REPRO,builder,W
+MAXWELL-SPICE,Report (4).md; results.jsonl (3).txt (v12),'Multi-pass rip-up' lists 1000c rows whose pass 2 was cut off; lastChangedPass=1 although the cut-off pass changed the board,OVERCLAIM;BUG,builder,D
+MAXWELL-SPICE,Report (4).md; results.jsonl (3).txt (v12),100c rows stopped at max_passes=5 while still improving and the limit isn't flagged,OVERCLAIM;THIN,builder,D
+MAXWELL-SPICE,results.jsonl (3).txt (v12),routerConflicts disagrees with routerSelfCheck (1173 vs 911; 0 vs 2550),BUG,builder,D
+MAXWELL-SPICE,Report (4).md (v12),"Report statements derived from the data, checked by verifyReportMatchesData with a mutated control (T27)",DOC;WEAK-TEST,builder,W
+MAXWELL-SPICE,results.jsonl (3).txt (v12),Router self-check equals independent DRC on every row (T23L); helper rerun reproduced the ladder bit-identical,REPRO,builder,W
+MAXWELL-SPICE,Report (1) (1).md; results.jsonl (4).txt (v13),"Keeping the best complete pass returns pass 1 at 1000c, so a bigger budget gave worse boards than v12 (clean 43/81/110 to 13/19/12); not disclosed",DESIGN;OVERCLAIM,builder,D
+MAXWELL-SPICE,V13 ask (v12 to v13),"Our own V13 ask said keep the best complete pass, which discards a better cut-off pass; the regression above traces to the spec",SPEC;DESIGN,spec,D
+MAXWELL-SPICE,Report (1) (1).md (v13),'Multi-pass rip-up' line still lists 1000c rows whose pass 2 was discarded,OVERCLAIM,builder,D
+MAXWELL-SPICE,Report (1) (1).md; results.jsonl (4).txt (v13),"One unified conflict tally (T32/T32L), stall-with-escalation (T30), maxPasses 25 so 100c rows converge or stall (T34), no DRC slack (T33)",DESIGN,builder,W
+MAXWELL-SPICE,Report (1) (1).md (v13),3000c pass 1 still incomplete; disclosed,NOTE,builder,N
+MAXWELL-SPICE,V10-V13 asks,Spec rules that held across versions: work budget not wall clock; report sentences generated from data plus a mutated-control verifier,SPEC,spec,W
+Yang-Mills,Preregistration V1,"Four kill-switches locked in v1.0 before any probe (U(1) Coulomb, N=4 SYM/Banks-Zaks, dimension, finite volume/strong coupling)",RULE,shared,W
+Yang-Mills,Checkpoint V2,"Amendment protocol adopted after the external audit: no silent deviations, no [COMPUTED] tag without passing unit tests and logged stdout, strict post-hoc separation",RULE,shared,W
+Yang-Mills,Preregistrations / checkpoints,Explicit tag tiers (proven / computed / heuristic / open hole / killed) keep heuristics apart from proofs,RULE;DOC,shared,W
+Yang-Mills,Phase scripts / checkpoints,U(1) null control run on every probe; two-photon threshold derivation calibrated the finite-volume kill-switch,RULE,shared,W
+Yang-Mills,"Checkpoints (UT-4, UT-5, UT-17, A-7)","Mandatory pre-run unit tests caught real bugs: quaternion/Pauli sign flip, odd-L checkerboard, a 9/4 vs 3 algebra slip, a sum skipping j=1/2",RULE;BUG,shared,W
+Yang-Mills,Checkpoints / Master Synthesis,Cold external referee: 7 of 8 critiques accepted with withdrawals and downgrades rather than defence,RULE,shared,W
+Yang-Mills,Preregistration V20; Phase 20,Adversarial preregistered kill test (any SU(2) point at >=3 sigma) was run against our own conjecture and logged a kill,RULE,shared,W
+Yang-Mills,Phase 17; Testsuo bench,Bench found cross-CPU Monte Carlo divergence from a variable-length rejection loop; fixed with per-update child RNG streams,REPRO,shared,W
+Yang-Mills,Preregistrations,SNR and decorrelation bars preregistered (tau_int vs block size); zero-temperature Polyakov check,RULE;STATS,shared,W
+Yang-Mills,BENCH_ERRATA_HANDOFF.md,"Independent bench rerun reproduced every deterministic receipt and U(1) control to the digit, and Phase 17 within 1 sigma on independent inputs",REPRO,shared,W
+Yang-Mills,Checkpoints (A-1),Hardcoded footer contradicted the ODE table it summarised,HARDCODE;DOC,builder,D
+Yang-Mills,Checkpoints (A-6),Lattice switched without the required amendment,RULE,builder,D
+Yang-Mills,Checkpoints (A-9),"Prereg said L=4, code ran L=3 (caught and logged)",RULE,builder,D
+Yang-Mills,Checkpoints (A-10),v5.1 dropped the U(1) null control without an amendment (restored),RULE;WEAK-TEST,builder,D
+Yang-Mills,Checkpoints (A-11),Unit-test tolerance relaxed and grid widened to pass (logged),WEAK-TEST;RULE,builder,D
+Yang-Mills,Checkpoints (A-3),Single-operator effective mass labelled as the glueball (withdrawn),OVERCLAIM;STATS,builder,D
+Yang-Mills,Errata #1,Ratio reported with a denominator consistent with zero,STATS,builder,D
+Yang-Mills,Checkpoints (A-5),Post-hoc replacement hypothesis introduced after the preregistered one was refuted,STATS;RULE,builder,D
+Yang-Mills,Checkpoints (A-23),GEVP run on under-decorrelated configurations,STATS,builder,D
+Yang-Mills,Checkpoints (A-8); errata #7,Thin 2^4 statistics; U(1) table straddles the phase transition,THIN;STATS,builder,D
+Yang-Mills,Phase20 Kill Mk Conjecture.py; checkpoints,Shipped Phase 20 script still has 1000/300 measurements; the 400/150 rerun that produced +3.32 sigma exists only in checkpoint prose with no v20.1 file,REPRO;RULE,builder,D
+Yang-Mills,BENCH_ERRATA_HANDOFF.md,Bench run of the shipped Phase 20 script gives +1.72 sigma ('conjecture survived') against the logged +3.32 sigma kill: the kill is chain-sensitive,REPRO;STATS,builder,D
+Yang-Mills,Phase 17 vs Phase 20 scripts,"Child-RNG fix applied in Phase 17 only; Phase 20 runs one sequential stream, the same flaw the fix was for",REPRO;DOC,builder,D
+Yang-Mills,Final summary; BENCH_ERRATA_HANDOFF.md,Final table gives 4.47 (R_cont 4.61) where the shipped Phase 17 script prints 3.47 (3.77): transposed digit or unshipped run,BUG;REPRO,builder,D
+Yang-Mills,Final summary,"Headline uses the secondary 2-point extrapolation (0.23 sigma from Teper) over the preregistered 3-point fit, and files both in one row",STATS;OVERCLAIM,builder,D
+Yang-Mills,Master Synthesis,Single finite-spacing value compared directly with a continuum value ('within 0.35 sigma'),STATS,builder,D
+Yang-Mills,Final summary,Sweeping 'confirms numerically' / 'proving the error reverses sign' wording rests on one L=2 point,OVERCLAIM;STATS,builder,D
+Yang-Mills,BENCH_ERRATA_HANDOFF.md,Phase 18 gate (UT-25) fails on the bench at the 0/0 point psi=pi (3.67e-12 vs 1e-12 bar); final checkpoint doesn't mention it,BUG;DOC,builder,D
+Yang-Mills,Checkpoints (A-25),Stale banner still quoting the 9/4 slip after the fix,DOC,builder,D
+Yang-Mills,Final summary vs A-27,L=4 beta=3 point quoted as -2.82 sigma in one place and -2.02 sigma in another (not yet checked),DOC;STATS,builder,N
+Neighs (The Full Map),REPORT.md; tests/run-tests.js,"Order invariant tested with a positive control plus tampered storage, locked modes and URL-hash bypass attempts",WEAK-TEST,builder,W
+Neighs (The Full Map),tests/run-tests.js,Goose test has a missing-goose positive control; storage-throws test boots and completes a level,WEAK-TEST,builder,W
+Neighs (The Full Map),REPORT.md,Every invented display line marked draft:true and listed for the writer,PROV;DOC,builder,W
+Neighs (The Full Map),tests/run-tests.js (test 8),"No-network scan checks a fixed token list; misses e.g. sendBeacon, EventSource, new Image().src, single-quoted src='http, <img src=""http",WEAK-TEST,builder,D
+Neighs (The Full Map),tests/run-tests.js (test 3),'Engine holds no story' only looks for each beat's full text and first 40 characters; split or paraphrased text would pass,WEAK-TEST,builder,D
+Neighs (The Full Map),tests/run-tests.js (test 9),Likeness/music 'scan' asserts REPORT.md contains three names and a few keywords; it can't tell whether the list is complete,WEAK-TEST;SPEC,shared,D
+Neighs (The Full Map),tests/run-tests.js (test 1),Content test accepts any beat count >= 15 rather than the drafted set,WEAK-TEST,builder,D
+Neighs (The Full Map),REPORT.md,Claims of zero faces and zero new quotes for real people rest on the builder's word; no test can check them,OVERCLAIM;NOTE,builder,N
+Neighs (The Full Map),REPORT.md,Layout at 1366x768 / phone landscape and live audio left to a browser spot-check; disclosed,NOTE,builder,N
