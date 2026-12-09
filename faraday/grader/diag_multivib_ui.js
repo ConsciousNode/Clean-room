@@ -1,0 +1,7 @@
+const fs=require('fs'),vm=require('vm');const h=fs.readFileSync(process.argv[2],'utf8');
+const ctx={console,Math,Float64Array,Float32Array,Int32Array,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Array,Map,Set,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(h.match(/<script id="faraday-core"[^>]*>([\s\S]*?)<\/script>/)[1],ctx);
+const C=ctx.FaradayCore;const P=(id,type,nodes,params)=>({id,type,nodes,params});
+const comps=[P('Vcc','V',['vcc','0'],{wave:'dc',dc:5,amp:0,freq:1}),P('Rc1','R',['vcc','c1'],{R:1000}),P('Rb1','R',['vcc','b1'],{R:22000}),P('Rb2','R',['vcc','b2'],{R:24000}),P('Rc2','R',['vcc','c2'],{R:1000}),
+P('C1','C',['c1','b2'],{C:4.7e-8,ic:0.5}),P('C2','C',['c2','b1'],{C:4.7e-8,ic:0}),P('Q1','NPN',['c1','b1','0'],{beta:120}),P('Q2','NPN',['c2','b2','0'],{beta:120}),P('GND1','GND',['0'],{})];
+for(const [ts,n] of [[0.015,1024],[0.015,4096],[0.015,16384]]){const s=C.spice.create();s.load(comps);const tr=s.tran(ts,n);
+ for(const k of ['c1','b1']){const a=Array.from(tr.v[k]);let mn=Math.min(...a),mx=Math.max(...a);const bad=a.findIndex(x=>Math.abs(x)>10);const m=a.reduce((x,y)=>x+y)/a.length;let cr=0;for(let i=1;i<a.length;i++)if((a[i-1]-m)*(a[i]-m)<0)cr++;console.log(n,k,"cross",cr,'min',mn.toExponential(3),'max',mx.toExponential(3),'first|v|>10V at step',bad, bad>=0?a.slice(Math.max(0,bad-3),bad+3).map(x=>x.toExponential(2)).join(' '):'');}}

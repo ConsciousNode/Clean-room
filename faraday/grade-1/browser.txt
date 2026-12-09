@@ -1,0 +1,543 @@
+{
+ "kind": "faraday",
+ "checks": [
+  {
+   "id": "B2:schematic",
+   "name": "view renders: schematic",
+   "target": ">= 3 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": false
+  },
+  {
+   "id": "B2:library",
+   "name": "view renders: library",
+   "target": ">= 3 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": false
+  },
+  {
+   "id": "B2:pcb",
+   "name": "view renders: pcb",
+   "target": ">= 3 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": false
+  },
+  {
+   "id": "B2:netlist",
+   "name": "view renders: netlist",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 1,
+    "visible": true
+   },
+   "pass": false
+  },
+  {
+   "id": "B2:sweep",
+   "name": "view renders: sweep",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 1,
+    "visible": true
+   },
+   "pass": false
+  },
+  {
+   "id": "B2:audio",
+   "name": "view renders: audio",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 2,
+    "visible": true
+   },
+   "pass": true
+  },
+  {
+   "id": "B2:verify",
+   "name": "view renders: verify",
+   "target": ">= 2 colour clusters, panel visible with content",
+   "measured": {
+    "clusters": 1,
+    "visible": true
+   },
+   "pass": false
+  },
+  {
+   "id": "B3:chua",
+   "name": "demo loads and simulates: chua",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "chua",
+    "nodes": 2,
+    "kclResidual": 0
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:fuzz",
+   "name": "demo loads and simulates: fuzz",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "fuzz",
+    "nodes": 4,
+    "kclResidual": 0
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:bjt_amp",
+   "name": "demo loads and simulates: bjt_amp",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "bjt_amp",
+    "nodes": 5,
+    "kclResidual": 5.986198959625419e-11
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:rlc",
+   "name": "demo loads and simulates: rlc",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "rlc",
+    "nodes": 3,
+    "kclResidual": 0
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:bridge",
+   "name": "demo loads and simulates: bridge",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "bridge",
+    "nodes": 3,
+    "kclResidual": 0
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:multivib",
+   "name": "demo loads and simulates: multivib",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "multivib",
+    "nodes": 5,
+    "kclResidual": 3.6394319312064746e-10
+   },
+   "pass": true
+  },
+  {
+   "id": "B3:cmos",
+   "name": "demo loads and simulates: cmos",
+   "target": "ok",
+   "measured": {
+    "ok": true,
+    "demo": "cmos",
+    "nodes": 3,
+    "kclResidual": 1.4965985779646475e-17
+   },
+   "pass": true
+  },
+  {
+   "id": "B4",
+   "name": "in-page bench (self-report)",
+   "target": "all rows pass, >= 18 rows",
+   "measured": {
+    "rows": 18,
+    "fails": []
+   },
+   "pass": true
+  },
+  {
+   "id": "B1",
+   "name": "zero page errors, zero network requests",
+   "target": "0 / 0",
+   "measured": {
+    "errors": [],
+    "requests": []
+   },
+   "pass": true
+  }
+ ],
+ "browserAnalytic": [
+  {
+   "id": "A1",
+   "name": "DC voltage divider",
+   "target": "5.000000 V \u00b11e-6",
+   "measured": 4.999999975000001,
+   "pass": true
+  },
+  {
+   "id": "A2",
+   "name": "KCL residual (divider)",
+   "target": "< 1e-9 A",
+   "measured": 0,
+   "pass": true
+  },
+  {
+   "id": "A3",
+   "name": "RC step at t = RC",
+   "target": "0.63212 V \u00b10.005",
+   "measured": 0.6321167355306422,
+   "pass": true
+  },
+  {
+   "id": "A4",
+   "name": "RLC resonance f0",
+   "target": "5032.9 Hz \u00b13%",
+   "measured": 5064.733479646363,
+   "pass": true
+  },
+  {
+   "id": "A5",
+   "name": "Diode Newton-Raphson balance",
+   "target": "|I_R \u2212 I_D| < 1e-7 A",
+   "measured": 9.445088808290869e-12,
+   "pass": true
+  },
+  {
+   "id": "A6",
+   "name": "Smith |\u0393| of 50+j50 \u03a9",
+   "target": "0.44721 \u00b11e-3",
+   "measured": 0.44721359505274433,
+   "pass": true
+  },
+  {
+   "id": "A7",
+   "name": "Johnson noise 1 k\u03a9",
+   "target": "4.070 nV/\u221aHz \u00b10.5%",
+   "measured": 4.070354734988616,
+   "pass": true
+  },
+  {
+   "id": "A8",
+   "name": "Zener 5.1 V clamp",
+   "target": "5.10 \u00b10.3 V",
+   "measured": 5.176813065864884,
+   "pass": true
+  },
+  {
+   "id": "A9",
+   "name": ".MODEL parser",
+   "target": "1 model, NPN, BF = 300",
+   "measured": "[{\"name\":\"TEST3904\",\"type\":\"NPN\",\"params\":{\"BF\":300,\"IS\":6.734e-15}}]",
+   "pass": true
+  },
+  {
+   "id": "A10",
+   "name": "FDTD stability",
+   "target": "S \u2264 0.7071, finite, max|Ez| < 10",
+   "measured": "S=0.5, max=0.058913301409136136",
+   "pass": true
+  },
+  {
+   "id": "A11",
+   "name": "Thermal PDE bounded",
+   "target": "peak in (26, 185) \u00b0C",
+   "measured": 48.03472576871803,
+   "pass": true
+  },
+  {
+   "id": "A12",
+   "name": "50 \u03a9 microstrip width",
+   "target": "|Z0\u221250| < 0.05, 0.2 < W < 0.8 mm",
+   "measured": "W=0.35597572531561594 Z0=49.99999999999999",
+   "pass": true
+  },
+  {
+   "id": "A13",
+   "name": "Stripline narrower than microstrip",
+   "target": "W_strip < W_micro",
+   "measured": "0.14444304388603668 < 0.35597572531561594",
+   "pass": true
+  },
+  {
+   "id": "A14",
+   "name": "Crosstalk monotonic",
+   "target": "XT(3,10) < XT(1,10), XT(1,2) < XT(1,10)",
+   "measured": "-41.465470212611244,-55.44487029933162,-60.21793541065334",
+   "pass": true
+  }
+ ],
+ "browserDemos": [
+  {
+   "id": "chua:n1",
+   "name": "Chua's Chaotic Attractor",
+   "target": "RMS, |min|, |max| \u00b115%, \u22654 crossings",
+   "measured": {
+    "rms": 1.8116822624259714,
+    "min": -2.876015015643975,
+    "max": 2.875374974074042,
+    "meanCrossings": 7,
+    "finite": true
+   },
+   "reference": {
+    "rms": 1.7687914339267936,
+    "min": -2.861167914530309,
+    "max": 2.861945988581194,
+    "meanCrossings": 9,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "chua:n2",
+   "name": "Chua's Chaotic Attractor",
+   "target": "RMS, |min|, |max| \u00b115%",
+   "measured": {
+    "rms": 0.21979655440828538,
+    "min": -0.5542769451616367,
+    "max": 0.5516686515170679,
+    "meanCrossings": 89,
+    "finite": true
+   },
+   "reference": {
+    "rms": 0.24377840435072676,
+    "min": -0.5847374598811823,
+    "max": 0.5906279987915681,
+    "meanCrossings": 88,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "fuzz:n3",
+   "name": "Diode Overdrive / Fuzz Pedal",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 4.194332769913957,
+    "min": -5.995683015910982,
+    "max": 5.995683015910982,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "reference": {
+    "rms": 4.19433276991395,
+    "min": -5.995683015910982,
+    "max": 5.995683015910968,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "fuzz:n1",
+   "name": "Diode Overdrive / Fuzz Pedal",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 0.4197144061883894,
+    "min": -0.5999965766233036,
+    "max": 0.5999965766233036,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "reference": {
+    "rms": 0.4197144061883894,
+    "min": -0.5999965766233036,
+    "max": 0.5999965766233036,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "bjt_amp:n4",
+   "name": "NPN Common-Emitter Amplifier",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 5.671716558701344,
+    "min": 5.462058473346611,
+    "max": 11.999999734244113,
+    "meanCrossings": 8,
+    "finite": true
+   },
+   "reference": {
+    "rms": 5.697478695825717,
+    "min": 5.462053078489416,
+    "max": 11.999999603481777,
+    "meanCrossings": 20,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "bjt_amp:n1",
+   "name": "NPN Common-Emitter Amplifier",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 0.028270457194746617,
+    "min": -0.039999952846014944,
+    "max": 0.039999952846015825,
+    "meanCrossings": 8,
+    "finite": true
+   },
+   "reference": {
+    "rms": 0.028270457194746582,
+    "min": -0.039999952846015506,
+    "max": 0.03999995284601541,
+    "meanCrossings": 20,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "rlc:n3",
+   "name": "RLC Resonant Bandpass Tank",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 2.02134951454959,
+    "min": -2.228116043195918,
+    "max": 2.228139283219992,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "reference": {
+    "rms": 2.0265736693337817,
+    "min": -2.2301107420039643,
+    "max": 2.2301317587740854,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "rlc:n1",
+   "name": "RLC Resonant Bandpass Tank",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 2.498778998706168,
+    "min": -2.5,
+    "max": 2.5,
+    "meanCrossings": 5,
+    "finite": true
+   },
+   "reference": {
+    "rms": 2.5,
+    "min": -2.5,
+    "max": 2.5,
+    "meanCrossings": 4,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "bridge:n1",
+   "name": "Full-Wave Bridge Rectifier + RC Filter",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 5.65409143894932,
+    "min": -7.999915122961198,
+    "max": 7.999915122961198,
+    "meanCrossings": 6,
+    "finite": true
+   },
+   "reference": {
+    "rms": 5.65409143894932,
+    "min": -7.999915122961198,
+    "max": 7.999915122961198,
+    "meanCrossings": 6,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "multivib:n2",
+   "name": "BJT Astable Multivibrator",
+   "target": "RMS \u00b15%, crossings \u00b130%",
+   "measured": {
+    "rms": 0.6922829595164391,
+    "min": 0.5814524385418961,
+    "max": 0.7159841404141645,
+    "meanCrossings": 52,
+    "finite": true
+   },
+   "reference": {
+    "rms": 0.6932575779819308,
+    "min": 0.6092413072490765,
+    "max": 0.7081344446159772,
+    "meanCrossings": 18,
+    "finite": true
+   },
+   "pass": false
+  },
+  {
+   "id": "multivib:n3",
+   "name": "BJT Astable Multivibrator",
+   "target": "RMS \u00b15%, crossings \u00b130%",
+   "measured": {
+    "rms": 0.6942379243450274,
+    "min": 0.21124324053808013,
+    "max": 0.7144110469785078,
+    "meanCrossings": 47,
+    "finite": true
+   },
+   "reference": {
+    "rms": 0.696565757560492,
+    "min": 0.26962411507563644,
+    "max": 0.7137048025961797,
+    "meanCrossings": 9,
+    "finite": true
+   },
+   "pass": false
+  },
+  {
+   "id": "cmos:n2",
+   "name": "CMOS Inverter (NMOS + PMOS)",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 5,
+    "min": 5,
+    "max": 5,
+    "meanCrossings": 0,
+    "finite": true
+   },
+   "reference": {
+    "rms": 5,
+    "min": 5,
+    "max": 5,
+    "meanCrossings": 0,
+    "finite": true
+   },
+   "pass": true
+  },
+  {
+   "id": "cmos:n1",
+   "name": "CMOS Inverter (NMOS + PMOS)",
+   "target": "RMS, min, max \u00b12%",
+   "measured": {
+    "rms": 2.886398593292574,
+    "min": 0.002443792766356534,
+    "max": 4.997556207233643,
+    "meanCrossings": 3,
+    "finite": true
+   },
+   "reference": {
+    "rms": 2.8863985932925758,
+    "min": 0.00244379276635609,
+    "max": 4.997556207233644,
+    "meanCrossings": 9,
+    "finite": true
+   },
+   "pass": true
+  }
+ ],
+ "pass": 10,
+ "total": 16
+}
