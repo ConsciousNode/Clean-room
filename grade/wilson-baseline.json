@@ -1,0 +1,12 @@
+{
+ "target": "Winston delivery-2",
+ "seedsTcp": "5001-5050",
+ "seedsFlight": "7001-7200 (dry, farm distance)",
+ "farmDistanceM": 154.7,
+ "avianCarpetDelivered": "49/50",
+ "bulkDelivered": "49/50",
+ "stockFailed": "50/50",
+ "flightsArrived": "52/200",
+ "medianFlightTimeS": 11.6,
+ "wallSeconds": 10
+}

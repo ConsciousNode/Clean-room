@@ -94,3 +94,13 @@ overlap beyond it gets investigated and reported.
 
 ## 8. Publishing
 Results are published in this repo whatever they are, with the delivery committed as delivered before grading.
+
+---
+## Addendum 1 (2026-12-08, after delivery; does not replace anything above)
+Found while grading; results are reported under both the original rules and this addendum (GRADE-WILSON-1.md):
+- Suite 02 asserts Winston's own round-1 parameter hash; suite 04's "zero shared identifiers" is a within-build
+  independence check; suite 09's flat-ground mutant edits Winston's renderer source. None of these can be met by any
+  independent build. They were mis-triaged as "unchanged" (our error). Addendum: set those three assertions aside.
+- `tools/winston_baseline.js` takes "farm distance" from each build's last TCP seed, so the builds flew different
+  distances. Addendum: compare flights at Winston's 251.2 m.
+The headline is the same under both: not complete.
