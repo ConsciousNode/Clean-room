@@ -89,7 +89,7 @@ Umbra by measurement: V1–V11, V13 and V14; V12 (glyph placement) is improved, 
 
 ## Addendum 1: item 5, the builder's suite (package received after the first grade)
 - **Package:** 51 files, manifest 51/51; same build (`25a4b313…`); corpus byte-identical; no held-out content.
-- **Cited lines:** all 18 distinct lines cited in REPORT.md's coverage tables are `assertCheck(...)` calls whose
+- **Cited lines:** all 19 distinct lines cited (corrected from 18; see Correction 2) in REPORT.md's coverage tables are `assertCheck(...)` calls whose
   verdict is a comparison computed in the test (`pass = Boolean(condition)`). No literal verdicts.
 - **Mutants:** 14, injected into an in-memory copy (never in `umbra.html`); `killed = basePass === true &&
   mutPass === false`, so a mutant counts only where the unmutated build passes. All 14 killed.
@@ -104,3 +104,10 @@ Umbra by measurement: V1–V11, V13 and V14; V12 (glyph placement) is improved, 
 **Item 5 passes. Final verdict: COMPLETE.** Every preregistered requirement is met. Reported alongside: held-out
 layout 46/56 with 5 regressions against Vanta (grid `auto`/`minmax` tracks), and one paint page worse than Vanta
 (`hr`), all classified in §3 and Correction 1.
+
+## Correction 2 (2026-12-09, from Testsuo's second read)
+Addendum 1 said 18 distinct `tests/suite.js` lines are cited in REPORT.md's coverage tables. The count is **19**:
+317, 332, 344, 354, 366, 378, 391, 435, 526, 542, 557, 572, 589, 600, 609, 612, 613, 642, 656. Recounted here
+(`grep -o 'suite\.js:[0-9]*' delivery-1/REPORT.md | sort -u`), and each of the 19 lines is an `assertCheck(...)` call,
+so the substance of the sentence holds. Testsuo recomputed every other headline number from the filed data and they
+reproduce (The Office, `posts/2026-12-09_testsuo_re-umbra-grade-second-read.md`). **Verdict unchanged: COMPLETE.**
