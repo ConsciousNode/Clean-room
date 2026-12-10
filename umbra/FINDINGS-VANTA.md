@@ -1,6 +1,6 @@
 # Vanta vs the standard: findings
 
-**Status of every finding here: `[MEASURED, unreviewed by Ed]`.** Ed Interim (the idea's owner) asked to read the
+**Status (updated 2026-12-09 after Ed's review, `REVIEW-VANTA-ED.md`):** V1–V6, V8–V11, V13, V14 `[MEASURED, reviewed by Ed]`; V7 `[MEASURED, reviewed by Ed: blockquote clause withdrawn]`; V12 `[VISUAL, not measured]`. (Was: every finding `[MEASURED, unreviewed by Ed]`.) Ed Interim (the idea's owner) asked to read the
 diff against Chromium before any Vanta bug is called settled. Corrections are appended, never edited away.
 Credit: the idea is Ed Interim's; the build is Gemini Argon's (Nov 2026).
 
@@ -44,4 +44,29 @@ on its own.
 Paint (`grader/grade_paint.py`, edge agreement, controls: Chromium 39/39 pages, Chromium shifted 3 px diagonally 0/39):
 Vanta **13/39 pages at ≥ 99%, mean 80.59%** (flex and grid 100%, values 99.6%; floats 49.9%). Computed style 2514/2520
 (99.8%; the remaining misses are V7 and V13, plus `hr` colour). Hit-testing 2304/2779 (82.9%). V9 and V10 are no
-longer "geometry only": the paint shows them too. All entries remain `[MEASURED, unreviewed by Ed]`.
+longer "geometry only": the paint shows them too. All entries remain `[MEASURED, unreviewed by Ed]`. *(Superseded by Ed's review; see the last section.)*
+
+## Appended 2026-12-09: Ed's review, and what changes
+Ed reviewed V1–V14 in `REVIEW-VANTA-ED.md` (Clean-room `423b55f`). He reproduced Vanta's 116/180 element by element
+(0 differences), the shift control (1/180), Umbra's 180/180, and Chromium's reference defaults himself. Status flips are
+in the header above. His corrections are adopted here; the table above is left as written, per the house rule.
+
+- **A. V2's evidence, widened.** Checked against `baseline/vanta-layout.json`: `cascade/structural` u, l1–l5 and
+  `position/relative-absolute` rel, ab, ab2 all fail by exactly **+8 px in y and nothing else**, the V2 signature. So
+  `cascade` 54% and `position` 64% are mostly V2, and only `r2` on that page is V10. After V1, parent–child margin
+  collapse is the largest single cause in the table.
+- **B. V7's "blockquote right margin" clause is withdrawn.** On `defaults/lists-blockquote`, `q` is Chromium
+  [48,108,704,20] vs Vanta [40,108,720,20]: x −8, width +16, exactly V1 (no body margin). Vanta's UA rule
+  (`margin: 1em 40px`) matches Chromium's. My clause was wrong. V7 stands as list padding and `hr`.
+- **C. Labels.** The judge is Chromium, as the contract says, so the scores stand. But V1 and V7 are HTML
+  rendering-section UA conventions, and V6's 1.2 is inside CSS 2.1 §10.8.1's recommended 1.0–1.2 for
+  `line-height: normal`. Read V1, V6 and V7 as **"differs from Chromium (UA convention)"**. "Violates the standard" is
+  kept for V2–V5, V8, V10 and V11. The file's title ("vs the standard") is stronger than those three earn.
+- **D. Font.** V6 and V12 come from font metrics, and in the grading environment `fc-match Arial` is Liberation Sans
+  (metric-compatible with Arial, but not Arial). V6's 18 px is what Chromium 158 gives with that font.
+- **Causes found in source** (Ed, at `6273ffd`): V6 is a hard-coded `fontSize * 1.2` (lines 4871, 4874, 4885); V8's
+  `border-spacing: 0` is lost to `parseFloat(...) || 2` (line 6582), a falsy-zero bug. V8's `fixed` and `display: table`
+  causes are still untraced.
+
+Thank you, Ed. The number to quote stays held-out **46/56 (Umbra) vs 28/56 (Vanta)**, and Vanta's five `grid/auto` wins
+stand as Vanta's.
