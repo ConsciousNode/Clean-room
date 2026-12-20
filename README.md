@@ -29,13 +29,18 @@ decide for yourself whether it applies to you.
    never saw the original's code, built by a model that didn't build the original, and judged by **Chromium itself**
    on public and held-out test pages ([`PREREG-UMBRA.md`](PREREG-UMBRA.md)). **Complete**, and better than the
    original on every judge ([`umbra/GRADE-UMBRA-1.md`](umbra/GRADE-UMBRA-1.md)).
+6. **Then it went out into the wild.** v2 was quietly used by three different spec writers (Claude, Grok, Meta
+   Muse) on three studio projects. The honesty rules travelled intact; the tests section didn't
+   ([`field-trials/FIELD-TRIALS-1.md`](field-trials/FIELD-TRIALS-1.md)). v3 makes the diagnostic sections
+   undeletable and adds what those trials taught.
 
 ## Status
 | Version | State |
 |---|---|
 | v0 | frozen at 4c84063; tested by Wilson (not complete) |
 | v1 | frozen at 04bd04d; tested by Faraday (not complete) |
-| v2 | frozen at 6c05623; tested by Umbra (**complete**); current |
+| v2 | frozen at 6c05623; tested by Umbra (**complete**); field-trialled ×3 |
+| v3 | frozen at 76fcfe8; untested; current |
 
 See [`TEMPLATE-VERSIONS.md`](TEMPLATE-VERSIONS.md) and [`CLEAN-ROOM-PROTOCOL.md`](CLEAN-ROOM-PROTOCOL.md).
 

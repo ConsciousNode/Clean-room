@@ -112,6 +112,9 @@ The-Sal-Volcano `AUDIT.md`, Gattonia `AUDIT.md`]**
 
 ## What it suggests for v3 (proposals, not findings)
 
+**Status:** all five adopted in GPT v3 (commit 76fcfe8), together with a rewording of "delete what doesn't
+apply" to "keep the heading and write `N/A — <reason>`".
+
 1. **Mark §5 as not deletable.** "Delete what doesn't apply" let the most important section shrink to one line.
    Make §5.1 (named mutants) and §5.5 (user path) mandatory like the §1 verbatim lines, ideally as a pasted block.
 2. **Verdict tests are forbidden; instrument tests are required.** Add to §10: a test may check that an audit
