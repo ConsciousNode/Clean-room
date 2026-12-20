@@ -1,4 +1,4 @@
-# The General Purpose Template (GPT) for build specs — v2
+# The General Purpose Template (GPT) for build specs — v3
 
 A template for writing a spec that an outside builder (another AI model, a contractor, a future you) can build from
 in **one shot**, honestly: without faking results, rigging tests or quietly leaving things out.
@@ -10,13 +10,19 @@ builder rebuild a finished project ("Winston") from a spec alone, never seeing i
 **not complete**, and every miss was classified (`wilson/GRADE-WILSON-1.md`). v1 added what that run taught. v1 was
 then tested on a different kind of project with a different builder: a clean-room rebuild of an electronics suite
 ("MAXWELL-SPICE" → "Faraday"), graded by external references instead of a twin. Also **not complete**
-(`faraday/GRADE-FARADAY-1.md`); v2 adds what that run taught.
+(`faraday/GRADE-FARADAY-1.md`); v2 added what that run taught. v2 was then used, unannounced, by three different
+spec writers on three studio projects (the Quinnteger, The Sal Volcano, Gattonia) and compared side by side
+(`field-trials/FIELD-TRIALS-1.md`); v3 adds what those field trials taught.
 
 **Receipts.** Numbers in `[brackets]` are row ids in `mining/LESSONS-2b.csv` (the audit finding a rule comes from);
-`[W§n]` and `[F§n]` point at section n of the Wilson and Faraday grades. You don't have to take any rule on authority: follow the
+`[W§n]` and `[F§n]` point at section n of the Wilson and Faraday grades; `[T]` points at the field trials. You don't have to take any rule on authority: follow the
 receipt, see the failure that taught it, and decide whether it applies to you.
 
-**How to use it.** Copy the skeleton (§1–§10), fill every `<slot>`, delete what doesn't apply, and keep the rules.
+**How to use it.** Copy the skeleton (§1–§10) and fill every `<slot>`. Adjust any section to fit your project, but
+don't delete one: if a section truly doesn't apply, keep its heading and write `N/A — <reason>` under it. Never trim
+§1 (the verbatim lines), §5 (tests that can fail) or §10 (the forbidden list). Those are the diagnostics, and a spec
+without them can't catch its own build lying. [T: under v2's "delete what doesn't apply", one spec cut §5 to one
+line]
 Sections are ordered by how often each kind of failure actually happened, so the most common failures come first.
 
 | § | What goes wrong (as audit findings) | primary | any mention |
@@ -41,6 +47,7 @@ Project rules: <e.g. "one HTML file, no dependencies, works offline" | "Python 3
                "Godot 4 project, no paid assets"> — say which rules are hard and which are preferences.
 Licence: <licence>. Lifts: copy nothing without labelling it; list every lift in LIFTS.md with its source and hash.
 Builder: <who>, <one shot | rounds>.
+Template: GPT <version> (TEMPLATE.md SHA-256 <first 12 hex>), so a reader knows which rules apply. [T]
 ```
 Paste these two lines into every spec, verbatim:
 > "If a requirement can't be met, or conflicts with another, say so in REPORT.md and leave it failing. Never change
@@ -83,6 +90,11 @@ Also say: "I can't" is an allowed answer for any part, and a stand-in is allowed
 - If a floor can't be met, the delivery says by how much and why, and stops there [142].
 
 ## 5. Tests that can fail — the biggest section on purpose
+Paste this into every spec, verbatim, then add the project's own items below it [T]:
+> "Every test names the mutant it kills, and the suite runs that mutant; a mutant counts as killed only where the
+> unmutated build passes the same check. At least one test drives the path a real user takes (the real UI, the
+> real input), not a shortcut into the code. Tests check that instruments work, never what they conclude."
+
 1. **Every test names the mutant it kills**, and the suite runs it. A mutant counts as killed only where the
    **unmutated build passes** the same check [37, 41]. Report baseline and mutant side by side.
 2. **A control perturbs the system, never the checker.** A control that edits the test's own oracle, or edits a
@@ -105,6 +117,10 @@ Also say: "I can't" is an allowed answer for any part, and a stand-in is allowed
    independent property (e.g. every wire end that touches a pad is on a layer the pad occupies), or a second
    implementation, or a hand-made fixture. Headline numbers graded only by the build's own checker are labelled
    `[SELF-CHECKED]`. [F§2 F1–F2]
+11. **Receipts get a support check.** Where the spec asks for sources or receipts, a test checks that each fact is
+   actually found in the receipt it cites, and a mutant edits one fact by the smallest unit (5 → 6) while leaving
+   its receipt alone. Without this, "receipts or it doesn't exist" is a label, not a check. [T: a one-unit edit
+   survived all 9 tests]
 
 ## 6. Bugs and the real environment
 - **Run it where it will really run**: a real browser with real input, the real OS, the real device, the real
@@ -150,6 +166,11 @@ Name these in the spec, plus anything specific to the project:
 - simulating a part the spec asked to be real **without declaring it** [0–7, 246, 304]. The honest alternative is
   always allowed: build the stand-in and label it `STAND-IN`.
 - Ask for instruments, not results: "build the thing that measures X", never "make X happen".
+- **Verdict tests.** A test may check that an analysis *runs, computes and reports*, and may check its output
+  against fixtures with known answers, including one fixture where the right answer is the opposite verdict. It may
+  not assert the conclusion on the real data (e.g. "the effect is over 50%", "p > 0.05"). A suite with a verdict
+  test fails the build exactly when the world turns out different from the hope. [T: an honest control failed the
+  build]
 
 ## 11. Your side of the bargain (the spec writer and the auditor)
 - **Before sending:** check every requirement is possible and doesn't conflict with another [133, 234, 238]; check
@@ -173,6 +194,10 @@ Name these in the spec, plus anything specific to the project:
   numbers will be judged independently, and ask it to report the known limits of its own checker. [F§2 F2]
 - **Builder independence:** a builder that already built the original shares its habits. To test a spec rather
   than a builder, prefer a different builder. [W§5]
+- **Auditor independence:** the same logic applies to the audit. The spec writer may audit, but not alone: add an
+  auditor who didn't write the spec, or an independent recompute that imports nothing from the build. Pass bars
+  are set before delivery by the spec writer, never by the builder. [T: the one trial with an independent recompute
+  caught the most; builder-authored bars broke preregistration]
 
 ---
 
@@ -185,9 +210,11 @@ and classify every miss as builder bug, spec gap, or original was wrong.
 "One HTML file. Zero dependencies. Works offline, no network requests. MIT licence. Inline everything you lift, and
 label every inline with its source." Used for every project the template was mined from.
 
-## Appendix C — Open items for v3
-- v2 is untested. Next run: a project of a third kind, ideally a third builder, and a fresh spec writer who
-  hasn't seen the original (so the spec tests the template, not the writer's memory).
+## Appendix C — Open items for v4
+- v3's changes come from field trials: n = 3, uncontrolled, one builder. They are signals, not proof. Next run:
+  a controlled clean-room rebuild under v3, ideally a new builder and a fresh spec writer who hasn't seen the
+  original (so the spec tests the template, not the writer's memory).
+- Does the pasted §5 block survive copying better than §5 did as prose? Check the next three specs written from v3.
 - Faraday's own suite never failed once (31/31, honest mutants) yet missed four stated or implied bars: mutant
   testing proves tests can fail, not that they cover. Is there a cheap mechanical coverage check beyond §5.9?
 - Size and depth: a build at 44% of the original's size met its engines and thinned its UI. Should floors state
